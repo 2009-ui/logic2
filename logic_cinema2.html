@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOGIC CINEMA — Компьютерная логика (Понятный курс)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cinema: {
+              bg: '#0b0c0e',
+              surface: '#14161a',
+              card: '#1b1d22',
+              cardHover: '#23262d',
+              gold: '#f5c518',
+              goldHover: '#ffd43b',
+              border: '#2a2d35',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0b0c0e;
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b0c0e; }
+    ::-webkit-scrollbar-thumb { background: #2a2d35; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f5c518; }
+
+    /* 3D Tilt карточка постера 2:3 */
+    .poster-card {
+      transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+      border-radius: 16px;
+    }
+    .poster-card:hover {
+      box-shadow: 0 22px 45px -12px rgba(245, 197, 24, 0.25), 0 0 0 1px rgba(245, 197, 24, 0.6);
+    }
+    .poster-card.active-poster {
+      box-shadow: 0 22px 50px -10px rgba(245, 197, 24, 0.38), 0 0 0 2px #f5c518;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Плавное появление блоков при прокрутке */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s ease-out, transform 0.55s ease-out;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes spherePulse {
+      0%, 100% { box-shadow: 0 0 14px rgba(245, 197, 24, 0.7), inset -3px -3px 8px rgba(0,0,0,0.6); }
+      50% { box-shadow: 0 0 26px rgba(245, 197, 24, 1), inset -3px -3px 8px rgba(0,0,0,0.5); }
+    }
+    .logo-sphere {
+      background: radial-gradient(circle at 32% 30%, #fff3b0, #f5c518 45%, #9a6b00 90%);
+      animation: spherePulse 3.5s infinite ease-in-out;
+    }
+
+    .hero-ambient {
+      background:
+        radial-gradient(ellipse 65% 50% at 75% 20%, rgba(245, 197, 24, 0.12), transparent 65%),
+        radial-gradient(ellipse 50% 45% at 15% 15%, rgba(56, 189, 248, 0.08), transparent 60%),
+        linear-gradient(180deg, #111318 0%, #0b0c0e 100%);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cinema-gold selection:text-black">
+
+  <!-- ==================== 1. ВЕРХНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ ==================== -->
+  <header class="sticky top-0 z-50 backdrop-blur-xl bg-[#0b0c0e]/90 border-b border-cinema-border/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Логотип -->
+        <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+          <div class="w-9 h-9 rounded-full logo-sphere flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
+            <span class="font-mono font-black text-black text-xs tracking-tighter">0|1</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-black text-lg sm:text-xl tracking-wider text-white">LOGIC <span class="text-cinema-gold">CINEMA</span></span>
+              <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-cinema-gold/15 text-cinema-gold border border-cinema-gold/30">ПОНЯТНЫЙ КУРС</span>
+            </div>
+            <p class="text-[11px] text-gray-400 leading-none mt-0.5">Компьютерная логика «на пальцах» • 9 лекций + стенд</p>
+          </div>
+        </a>
+
+        <!-- Навигация Desktop -->
+        <nav class="hidden lg:flex items-center gap-1 bg-cinema-surface/90 p-1 rounded-full border border-cinema-border">
+          <a href="#posters" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-300 hover:text-white hover:bg-cinema-card transition">Афиша тем</a>
+          <a href="#lecture-view" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-300 hover:text-white hover:bg-cinema-card transition">Суть лекции</a>
+          <a href="#cheatsheet" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-300 hover:text-white hover:bg-cinema-card transition">Шпаргалка</a>
+          <a href="#lab" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-300 hover:text-white hover:bg-cinema-card transition">Лаборатория</a>
+          <a href="#quiz" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-300 hover:text-white hover:bg-cinema-card transition">Мини-тест</a>
+        </nav>
+
+        <!-- Поиск + Закладки -->
+        <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+          <div class="relative flex-1 sm:w-56 md:w-64">
+            <input
+              id="globalSearchInput"
+              type="text"
+              placeholder="Найти: ДК, IEEE 754, NAND, Грей..."
+              class="w-full bg-cinema-card text-sm text-white placeholder-gray-500 pl-9 pr-7 py-2 rounded-xl border border-cinema-border focus:border-cinema-gold focus:outline-none transition"
+            />
+            <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <button id="clearSearchBtn" class="hidden absolute right-2.5 top-2 text-gray-400 hover:text-white text-xs font-bold">✕</button>
+          </div>
+
+          <button
+            id="openBookmarksBtn"
+            class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cinema-card hover:bg-cinema-cardHover border border-cinema-border hover:border-cinema-gold/50 text-sm font-semibold text-white transition shrink-0"
+            title="Сохраненные лекции"
+          >
+            <svg class="w-4 h-4 text-cinema-gold" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z" />
+            </svg>
+            <span class="hidden md:inline">Закладки</span>
+            <span id="bookmarkCountBadge" class="bg-cinema-gold text-black font-mono font-bold text-xs px-1.5 py-0.5 rounded-md">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Мобильное меню -->
+      <nav class="flex lg:hidden items-center gap-2 overflow-x-auto no-scrollbar pb-2.5 pt-0.5 text-xs font-medium">
+        <a href="#posters" class="px-3 py-1 rounded-full bg-cinema-card border border-cinema-border text-gray-300 whitespace-nowrap">Афиша тем</a>
+        <a href="#lecture-view" class="px-3 py-1 rounded-full bg-cinema-card border border-cinema-border text-gray-300 whitespace-nowrap">Суть лекции</a>
+        <a href="#cheatsheet" class="px-3 py-1 rounded-full bg-cinema-card border border-cinema-border text-gray-300 whitespace-nowrap">Шпаргалка</a>
+        <a href="#lab" class="px-3 py-1 rounded-full bg-cinema-card border border-cinema-border text-gray-300 whitespace-nowrap">Лаборатория</a>
+        <a href="#quiz" class="px-3 py-1 rounded-full bg-cinema-card border border-cinema-border text-gray-300 whitespace-nowrap">Мини-тест</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Панель результатов поиска -->
+  <div id="searchResultsPanel" class="hidden fixed inset-x-0 top-[68px] z-40 max-w-4xl mx-auto px-4">
+    <div class="bg-[#16181d]/95 backdrop-blur-xl border border-cinema-gold/40 rounded-2xl shadow-2xl p-4 max-h-[70vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-cinema-border pb-2 mb-3">
+        <span class="text-xs font-mono uppercase tracking-wider text-cinema-gold">Найдено по курсу</span>
+        <button id="closeSearchPanelBtn" class="text-xs text-gray-400 hover:text-white">Закрыть [ESC]</button>
+      </div>
+      <div id="searchResultsList" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. HERO-АФИША & КАРУСЕЛЬ ПОСТЕРОВ ==================== -->
+  <main id="top" class="hero-ambient">
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10">
+      <div class="relative rounded-2xl bg-cinema-surface/90 border border-cinema-border p-6 sm:p-8 lg:p-10 shadow-2xl overflow-hidden">
+        <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-cinema-gold/10 blur-3xl pointer-events-none"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+          <!-- Левая колонка -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span id="heroBadgeNum" class="px-3 py-1 rounded-full bg-cinema-gold text-black font-mono font-extrabold text-xs tracking-wider uppercase">ТЕМА 1</span>
+              <span id="heroDifficulty" class="px-3 py-1 rounded-full bg-cinema-card border border-cinema-border text-gray-300 font-mono text-xs">Основы железа</span>
+              <button id="heroBookmarkBtn" class="ml-auto sm:ml-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cinema-card hover:bg-cinema-cardHover border border-cinema-border text-xs font-semibold text-gray-200 transition">
+                <span id="heroBookmarkIcon">☆</span>
+                <span id="heroBookmarkText">В закладки</span>
+              </button>
+            </div>
+
+            <h1 id="heroTitle" class="text-2xl sm:text-4xl lg:text-[38px] font-black text-white leading-tight tracking-tight">
+              Бит, байт и уровни напряжения (TTL)
+            </h1>
+
+            <p id="heroAbstract" class="text-gray-300 text-sm sm:text-base leading-relaxed">
+              Как компьютер превращает электричество в нолики и единички, почему между ними оставляют «запрещённую» полосу напряжения, как устроена память от бита до 64-битного слова и о чём сигнализируют флаги процессора.
+            </p>
+
+            <!-- Ключевые шпаргалки-теги -->
+            <div id="heroFormulas" class="flex flex-wrap gap-2"></div>
+
+            <!-- 4 карточки быстрого перехода -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+              <a href="#lecture-view" class="group p-3.5 rounded-2xl bg-cinema-card hover:bg-cinema-cardHover border border-cinema-border hover:border-cinema-gold/60 transition">
+                <div class="font-mono text-[10px] sm:text-[11px] text-cinema-gold font-bold">01: СУТЬ ПРОСТЫМИ СЛОВАМИ</div>
+                <div class="text-xs sm:text-sm font-bold text-white mt-1 group-hover:text-cinema-gold transition">За 30 секунд</div>
+              </a>
+              <a href="#lecture-examples" class="group p-3.5 rounded-2xl bg-cinema-card hover:bg-cinema-cardHover border border-cinema-border hover:border-cinema-gold/60 transition">
+                <div class="font-mono text-[10px] sm:text-[11px] text-sky-400 font-bold">02: АЛГОРИТМЫ И ПРИМЕРЫ</div>
+                <div class="text-xs sm:text-sm font-bold text-white mt-1 group-hover:text-sky-300 transition">Разбор по шагам</div>
+              </a>
+              <a href="#cheatsheet" class="group p-3.5 rounded-2xl bg-cinema-card hover:bg-cinema-cardHover border border-cinema-border hover:border-cinema-gold/60 transition">
+                <div class="font-mono text-[10px] sm:text-[11px] text-emerald-400 font-bold">03: ШПАРГАЛКА</div>
+                <div class="text-xs sm:text-sm font-bold text-white mt-1 group-hover:text-emerald-300 transition">Правила и формулы</div>
+              </a>
+              <a href="#quiz" class="group p-3.5 rounded-2xl bg-cinema-card hover:bg-cinema-cardHover border border-cinema-border hover:border-cinema-gold/60 transition">
+                <div class="font-mono text-[10px] sm:text-[11px] text-purple-400 font-bold">04: ПРОВЕРКА ЗНАНИЙ</div>
+                <div class="text-xs sm:text-sm font-bold text-white mt-1 group-hover:text-purple-300 transition">Мини-тест</div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Правая колонка: Наглядная SVG-схема -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl bg-[#0e1014] border border-cinema-border p-4 shadow-inner">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-gray-400">НАГЛЯДНАЯ СХЕМА // SVG</span>
+                <span id="heroDiagramTag" class="text-[11px] font-mono text-cinema-gold">TTL_SWITCH</span>
+              </div>
+              <div id="heroSvgContainer" class="w-full aspect-[16/11] flex items-center justify-center overflow-hidden rounded-xl bg-[#090a0d] border border-white/5">
+                <!-- SVG -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== КАРУСЕЛЬ ПОСТЕРОВ (9 ТЕМ, 2:3) ==================== -->
+      <div id="posters" class="mt-10">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
+              <span class="w-1.5 h-6 rounded-full bg-cinema-gold inline-block"></span>
+              Афиша курса: выбери тему и разберись за 5 минут
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-400 mt-0.5">Нажми на постер с белой овальной кнопкой «Изучить тему» — откроется простое объяснение с примерами</p>
+          </div>
+          <div class="hidden sm:flex items-center gap-2">
+            <button id="scrollLeftBtn" class="w-10 h-10 rounded-full bg-cinema-card hover:bg-cinema-gold hover:text-black border border-cinema-border text-white flex items-center justify-center transition font-bold" aria-label="Влево">←</button>
+            <button id="scrollRightBtn" class="w-10 h-10 rounded-full bg-cinema-card hover:bg-cinema-gold hover:text-black border border-cinema-border text-white flex items-center justify-center transition font-bold" aria-label="Вправо">→</button>
+          </div>
+        </div>
+
+        <div id="posterCarousel" class="flex gap-5 overflow-x-auto no-scrollbar py-3 px-1 snap-x snap-mandatory">
+          <!-- Постеры 2:3 генерируются JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ПРОСТОЕ ОБЪЯСНЕНИЕ АКТИВНОЙ ЛЕКЦИИ ==================== -->
+    <section id="lecture-view" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 reveal">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-cinema-gold">БЕЗ СЛОЖНОГО КАНЦЕЛЯРИТА • ПОНЯТНЫМ ЯЗЫКОМ</span>
+          <h2 id="lectureSectionHeading" class="text-2xl sm:text-3xl font-black text-white mt-1">Тема 1: Бит, байт и уровни напряжения (TTL)</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="prevLectureBtn" class="px-4 py-2 rounded-xl bg-cinema-card hover:bg-cinema-cardHover border border-cinema-border text-xs font-bold text-gray-200 transition">← Пред. тема</button>
+          <button id="nextLectureBtn" class="px-4 py-2 rounded-xl bg-cinema-gold hover:bg-cinema-goldHover text-xs font-extrabold text-black transition">След. тема →</button>
+        </div>
+      </div>
+
+      <!-- БЛОК «ПРОСТЫМИ СЛОВАМИ (СУТЬ ЗА 30 СЕКУНД)» -->
+      <div class="mb-6 rounded-2xl bg-gradient-to-r from-cinema-gold/15 via-cinema-card to-cinema-card border border-cinema-gold/40 p-6 shadow-lg">
+        <div class="flex items-center gap-2.5 mb-2">
+          <span class="px-2.5 py-1 rounded-lg bg-cinema-gold text-black font-mono font-black text-xs">💡 СУТЬ ЗА 30 СЕКУНД</span>
+          <span class="text-xs font-mono text-cinema-gold uppercase tracking-wider">Аналогия из жизни</span>
+        </div>
+        <p id="lectureAnalogyText" class="text-sm sm:text-base text-white leading-relaxed font-medium">
+          <!-- Заполняется JS -->
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Карточка 1: Главные правила простым языком -->
+        <div class="lg:col-span-6 rounded-2xl bg-cinema-card border border-cinema-border p-6">
+          <div class="flex items-center gap-2.5 mb-4">
+            <span class="w-8 h-8 rounded-xl bg-cinema-gold/15 text-cinema-gold flex items-center justify-center font-mono font-bold text-sm">01</span>
+            <h3 class="text-lg font-extrabold text-white">Что нужно запомнить из лекции</h3>
+          </div>
+          <ul id="lectureThesesList" class="space-y-3 text-sm text-gray-300 leading-relaxed">
+            <!-- Заполняется JS -->
+          </ul>
+        </div>
+
+        <!-- Карточка 2: Как это решать на практике -->
+        <div id="lecture-examples" class="lg:col-span-6 rounded-2xl bg-cinema-card border border-cinema-border p-6">
+          <div class="flex items-center gap-2.5 mb-4">
+            <span class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center font-mono font-bold text-sm">02</span>
+            <h3 class="text-lg font-extrabold text-white">Как это решать на практике (по шагам)</h3>
+          </div>
+          <div id="lectureExamplesBox" class="space-y-4">
+            <!-- Заполняется JS -->
+          </div>
+        </div>
+
+        <!-- Карточка 3: Наглядная таблица / схема темы -->
+        <div class="lg:col-span-7 rounded-2xl bg-cinema-card border border-cinema-border p-6">
+          <div class="flex items-center gap-2.5 mb-4">
+            <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-mono font-bold text-sm">03</span>
+            <h3 class="text-lg font-extrabold text-white">Шпаргалка-таблица по теме</h3>
+          </div>
+          <div id="lectureInteractiveDiagram" class="rounded-xl bg-[#0e1014] border border-cinema-border p-4 overflow-x-auto">
+            <!-- Таблица/схема -->
+          </div>
+        </div>
+
+        <!-- Карточка 4: Где это встречается в реальном IT -->
+        <div class="lg:col-span-5 rounded-2xl bg-cinema-card border border-cinema-border p-6">
+          <div class="flex items-center gap-2.5 mb-4">
+            <span class="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center font-mono font-bold text-sm">04</span>
+            <h3 class="text-lg font-extrabold text-white">Зачем это знать в реальном IT</h3>
+          </div>
+          <div id="lectureItGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- 4 карточки -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. ШПАРГАЛКА ФОРМУЛ И ПРАВИЛ ==================== -->
+    <section id="cheatsheet" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-cinema-gold">ВСЕ ПРАВИЛА В ОДНОМ МЕСТЕ</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Шпаргалка формул и таблиц истинности</h2>
+        </div>
+
+        <div id="cheatFilterTabs" class="flex flex-wrap gap-2">
+          <button data-cat="all" class="cheat-tab active px-3.5 py-1.5 rounded-full text-xs font-bold bg-cinema-gold text-black transition">Все карточки</button>
+          <button data-cat="codes" class="cheat-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-cinema-card text-gray-300 hover:text-white border border-cinema-border transition">Системы и коды</button>
+          <button data-cat="alu" class="cheat-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-cinema-card text-gray-300 hover:text-white border border-cinema-border transition">Плюс и минус в CPU</button>
+          <button data-cat="ieee" class="cheat-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-cinema-card text-gray-300 hover:text-white border border-cinema-border transition">Дроби IEEE 754</button>
+          <button data-cat="bool" class="cheat-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-cinema-card text-gray-300 hover:text-white border border-cinema-border transition">Логика и вентили</button>
+        </div>
+      </div>
+
+      <div id="cheatsheetGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Карточки шпаргалки -->
+      </div>
+    </section>
+
+    <!-- ==================== 5. ИНТЕРАКТИВНАЯ ЛАБОРАТОРИЯ (3 СТЕНДА) ==================== -->
+    <section id="lab" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 reveal">
+      <div class="rounded-2xl bg-cinema-surface border border-cinema-border p-6 sm:p-8 shadow-2xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-cinema-border pb-5 mb-6">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">ПОПРОБУЙ РУКАМИ • ВСЁ ПОКАЗЫВАЕТ ПО ШАГАМ</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Интерактивная лаборатория компьютерной логики</h2>
+          </div>
+
+          <div class="flex flex-wrap gap-2 bg-[#0e1014] p-1.5 rounded-2xl border border-cinema-border">
+            <button data-lab-tab="codes" class="lab-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-cinema-gold text-black transition">
+              1. Коды ПК / ЗК / ДК / МДК
+            </button>
+            <button data-lab-tab="ieee" class="lab-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition">
+              2. Дроби IEEE 754 (FP32)
+            </button>
+            <button data-lab-tab="gates" class="lab-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition">
+              3. Логика и конструктор NAND
+            </button>
+          </div>
+        </div>
+
+        <!-- ВКЛАДКА 1: Конвертер систем и ПК/ЗК/ДК/МДК -->
+        <div id="labPanelCodes" class="lab-panel space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end bg-cinema-card p-5 rounded-2xl border border-cinema-border">
+            <div class="md:col-span-5">
+              <label class="block text-xs font-mono uppercase text-gray-400 mb-1.5">Введи любое целое число (можно с минусом)</label>
+              <input id="codeCalcInput" type="number" value="-45" class="w-full bg-[#0e1014] text-white font-mono text-lg font-bold px-4 py-2.5 rounded-xl border border-cinema-border focus:border-cinema-gold focus:outline-none" />
+            </div>
+            <div class="md:col-span-4">
+              <label class="block text-xs font-mono uppercase text-gray-400 mb-1.5">Сколько бит в ячейке памяти?</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="grid8Btn" class="py-2.5 rounded-xl font-mono text-xs font-extrabold bg-cinema-gold text-black transition">8 бит (-128..+127)</button>
+                <button id="grid16Btn" class="py-2.5 rounded-xl font-mono text-xs font-bold bg-[#0e1014] text-gray-300 border border-cinema-border hover:text-white transition">16 бит (-32768..+32767)</button>
+              </div>
+            </div>
+            <div class="md:col-span-3 flex flex-wrap gap-1.5">
+              <button class="preset-num px-2.5 py-1.5 rounded-lg bg-[#0e1014] hover:bg-cinema-gold hover:text-black font-mono text-xs text-gray-300 border border-cinema-border transition" data-val="-45">-45</button>
+              <button class="preset-num px-2.5 py-1.5 rounded-lg bg-[#0e1014] hover:bg-cinema-gold hover:text-black font-mono text-xs text-gray-300 border border-cinema-border transition" data-val="-18">-18</button>
+              <button class="preset-num px-2.5 py-1.5 rounded-lg bg-[#0e1014] hover:bg-cinema-gold hover:text-black font-mono text-xs text-gray-300 border border-cinema-border transition" data-val="70">70</button>
+              <button class="preset-num px-2.5 py-1.5 rounded-lg bg-[#0e1014] hover:bg-cinema-gold hover:text-black font-mono text-xs text-gray-300 border border-cinema-border transition" data-val="-128">-128</button>
+              <button class="preset-num px-2.5 py-1.5 rounded-lg bg-[#0e1014] hover:bg-cinema-gold hover:text-black font-mono text-xs text-gray-300 border border-cinema-border transition" data-val="140">140 (переполнение!)</button>
+            </div>
+          </div>
+
+          <div id="codeOverflowAlert" class="hidden p-4 rounded-xl bg-red-500/15 border border-red-500/40 text-red-200 text-xs sm:text-sm"></div>
+
+          <!-- Пошаговое человеческое объяснение -->
+          <div id="codeStepByStepGuide" class="p-4 rounded-2xl bg-[#13151a] border border-cinema-gold/30 text-xs sm:text-sm text-gray-200 space-y-1.5"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-cinema-card border border-cinema-border">
+              <div class="text-xs font-mono text-gray-400">Модуль числа в двоичной (BIN)</div>
+              <div id="resBinMag" class="font-mono text-base font-bold text-white mt-1 break-all">0010 1101</div>
+            </div>
+            <div class="p-4 rounded-xl bg-cinema-card border border-cinema-border">
+              <div class="text-xs font-mono text-gray-400">Как это выглядит в HEX (ДК)</div>
+              <div id="resHexVal" class="font-mono text-base font-bold text-cinema-gold mt-1">0xD3</div>
+            </div>
+            <div class="p-4 rounded-xl bg-cinema-card border border-cinema-border">
+              <div class="text-xs font-mono text-gray-400">Восьмеричный вид (OCT)</div>
+              <div id="resOctVal" class="font-mono text-base font-bold text-sky-400 mt-1">0o323</div>
+            </div>
+          </div>
+
+          <div id="machineCodesBitDisplay" class="space-y-4"></div>
+        </div>
+
+        <!-- ВКЛАДКА 2: Визуализатор стандарта IEEE 754 (FP32) -->
+        <div id="labPanelIeee" class="lab-panel hidden space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end bg-cinema-card p-5 rounded-2xl border border-cinema-border">
+            <div class="md:col-span-6">
+              <label class="block text-xs font-mono uppercase text-gray-400 mb-1.5">Введи дробное число (например: -85.625 или 0.1)</label>
+              <input id="ieeeFloatInput" type="text" value="-85.625" class="w-full bg-[#0e1014] text-white font-mono text-lg font-bold px-4 py-2.5 rounded-xl border border-cinema-border focus:border-cinema-gold focus:outline-none" />
+            </div>
+            <div class="md:col-span-6 flex flex-wrap gap-2">
+              <button class="preset-ieee px-3 py-2 rounded-xl bg-[#0e1014] hover:bg-cinema-gold hover:text-black font-mono text-xs text-gray-300 border border-cinema-border transition" data-val="-85.625">-85.625 (из лекции)</button>
+              <button class="preset-ieee px-3 py-2 rounded-xl bg-[#0e1014] hover:bg-cinema-gold hover:text-black font-mono text-xs text-gray-300 border border-cinema-border transition" data-val="0.1">0.1 (почему неточно)</button>
+              <button class="preset-ieee px-3 py-2 rounded-xl bg-[#0e1014] hover:bg-cinema-gold hover:text-black font-mono text-xs text-gray-300 border border-cinema-border transition" data-val="6.75">6.75</button>
+              <button class="preset-ieee px-3 py-2 rounded-xl bg-[#0e1014] hover:bg-cinema-gold hover:text-black font-mono text-xs text-gray-300 border border-cinema-border transition" data-val="Infinity">+∞ (деление на 0)</button>
+              <button class="preset-ieee px-3 py-2 rounded-xl bg-[#0e1014] hover:bg-cinema-gold hover:text-black font-mono text-xs text-gray-300 border border-cinema-border transition" data-val="NaN">NaN (0 / 0)</button>
+            </div>
+          </div>
+
+          <div id="ieeeResultContainer" class="space-y-5"></div>
+        </div>
+
+        <!-- ВКЛАДКА 3: Симулятор вентилей и конструктор NAND -->
+        <div id="labPanelGates" class="lab-panel hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Тумблеры X1, X2, X3 -->
+            <div class="lg:col-span-4 bg-cinema-card p-5 rounded-2xl border border-cinema-border space-y-5">
+              <div>
+                <h3 class="text-base font-extrabold text-white">1. Подай сигналы на входы</h3>
+                <p class="text-xs text-gray-400 mt-0.5">Нажимай на переключатели, чтобы подать 0 (0.2 В) или 1 (4.8 В)</p>
+              </div>
+
+              <div class="space-y-3" id="gateSwitchesBox"></div>
+
+              <div class="p-3.5 rounded-xl bg-[#0e1014] border border-cinema-border text-xs space-y-1">
+                <div class="font-mono text-cinema-gold font-bold">Текущий набор: <span id="activeVectorText" class="text-white">(0, 0, 0)</span></div>
+                <div class="text-gray-400">Номер строки в таблице истинности: <span id="activeRowIndex" class="font-mono text-white font-bold">0</span></div>
+              </div>
+            </div>
+
+            <!-- Светодиодные выходы всех вентилей -->
+            <div class="lg:col-span-8 bg-cinema-card p-5 rounded-2xl border border-cinema-border">
+              <h3 class="text-base font-extrabold text-white mb-1">2. Посмотри, что выдают разные вентили</h3>
+              <p class="text-xs text-gray-400 mb-3">Золотая лампочка = 1 (сигнал есть), тёмная = 0 (сигнала нет)</p>
+              <div id="gatesOutputGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+            </div>
+          </div>
+
+          <!-- Конструктор NOT / AND / OR исключительно из кирпичиков NAND -->
+          <div class="bg-cinema-card p-5 rounded-2xl border border-cinema-gold/40 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-[11px] font-mono uppercase text-cinema-gold font-bold">🧱 КОНСТРУКТОР LEGO ИЗ БАЗИСА ШЕФФЕРА</span>
+                <h3 class="text-base font-extrabold text-white">3. Как собрать любой вентиль только из элементов NAND (И-НЕ)</h3>
+              </div>
+              <div class="flex flex-wrap gap-2" id="nandBuilderTabs">
+                <button data-nand-target="NOT" class="nand-build-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-cinema-gold text-black transition">Собрать NOT (¬X1)</button>
+                <button data-nand-target="AND" class="nand-build-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0e1014] text-gray-300 border border-cinema-border transition">Собрать AND (X1 ∧ X2)</button>
+                <button data-nand-target="OR" class="nand-build-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0e1014] text-gray-300 border border-cinema-border transition">Собрать OR (X1 ∨ X2)</button>
+              </div>
+            </div>
+            <div id="nandBuilderStage" class="p-4 rounded-xl bg-[#0e1014] border border-cinema-border"></div>
+          </div>
+
+          <!-- Живая таблица истинности -->
+          <div class="bg-cinema-card p-5 rounded-2xl border border-cinema-border overflow-x-auto">
+            <h3 class="text-sm font-extrabold text-white mb-3">Таблица истинности для X1 и X2 (подсвечена активная строка)</h3>
+            <table class="w-full text-center font-mono text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-cinema-border text-gray-400">
+                  <th class="py-2 px-2">X1</th>
+                  <th class="py-2 px-2">X2</th>
+                  <th class="py-2 px-2 text-sky-400">AND (И)</th>
+                  <th class="py-2 px-2 text-sky-400">OR (ИЛИ)</th>
+                  <th class="py-2 px-2 text-amber-400">NAND (И-НЕ)</th>
+                  <th class="py-2 px-2 text-amber-400">NOR (ИЛИ-НЕ)</th>
+                  <th class="py-2 px-2 text-emerald-400">XOR (разные)</th>
+                  <th class="py-2 px-2 text-emerald-400">XNOR (равны)</th>
+                  <th class="py-2 px-2 text-purple-400">X1 → X2</th>
+                </tr>
+              </thead>
+              <tbody id="liveTruthTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. МИНИ-ТЕСТ САМОКОНТРОЛЯ ==================== -->
+    <section id="quiz" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 pb-20 reveal">
+      <div class="rounded-2xl bg-cinema-card border border-cinema-border p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-cinema-border pb-4 mb-6">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-purple-400">ПРОВЕРЬ СЕБЯ ПЕРЕД ПАРОЙ</span>
+            <h2 id="quizHeaderTitle" class="text-2xl font-black text-white mt-1">Мини-тест: Тема 1</h2>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-4 py-2 rounded-xl bg-[#0e1014] border border-cinema-border font-mono text-xs">
+              Верно: <span id="quizScoreText" class="text-cinema-gold font-extrabold text-sm">0 / 3</span>
+            </div>
+            <button id="resetQuizBtn" class="px-3.5 py-2 rounded-xl bg-cinema-surface hover:bg-cinema-cardHover border border-cinema-border text-xs font-bold text-gray-300 transition">Сбросить</button>
+          </div>
+        </div>
+
+        <div id="quizQuestionsContainer" class="space-y-6"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Модальное окно закладок -->
+  <div id="bookmarksModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cinema-surface border border-cinema-border rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-cinema-border pb-3 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-cinema-gold text-lg">★</span>
+          <h3 class="text-lg font-extrabold text-white">Сохраненные темы</h3>
+        </div>
+        <button id="closeBookmarksModalBtn" class="w-8 h-8 rounded-lg bg-cinema-card hover:bg-cinema-cardHover text-gray-400 hover:text-white font-bold">✕</button>
+      </div>
+      <div id="bookmarksListContainer" class="overflow-y-auto space-y-3 flex-1 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast-уведомление (без alert) -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-cinema-gold text-black font-bold text-xs px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2">
+      <span>✓</span>
+      <span id="toastMessage">Скопировано</span>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT: ПОНЯТНЫЕ ОБЪЯСНЕНИЯ ВСЕХ 9 ЛЕКЦИЙ ==================== -->
+  <script>
+    const LECTURES = [
+      {
+        id: 1,
+        badge: "ТЕМА 1",
+        shortTitle: "Бит, байт и уровни напряжения (TTL)",
+        title: "Бит, байт и уровни напряжения (TTL)",
+        difficulty: "Старт • Как железо понимает 0 и 1",
+        tag: "TTL_SWITCH_&_EFLAGS",
+        abstract: "Внутри процессора нет никаких цифр — там бегает обычный электрический ток. Разберёмся, как напряжение превращается в 0 и 1, зачем нужен «забор безопасности» (запрещённая зона), чем Little-Endian отличается от Big-Endian и как работают флаги-лампочки EFLAGS.",
+        analogy: "Представь обычный выключатель света: свет выключен — это 0, свет горит — это 1. В 5-вольтовой логике TTL договорились так: напряжение от 0.0 до 0.8 Вольт — это твёрдый «0», от 2.0 до 5.0 Вольт — твёрдая «1». А серединка (0.8–2.0 В) — это «запрещённая зона»: как выключатель, застрявший посередине, когда непонятно, включён свет или нет. Через эту зону сигнал проскакивает максимально быстро!",
+        formulas: [
+          "Ноль (TTL): 0.0 В – 0.8 В",
+          "Единица (TTL): 2.0 В – 5.0 В",
+          "Запрещённая зона: 0.8 В – 2.0 В",
+          "1 Байт = 8 бит | QWord = 64 бита",
+          "Флаги EFLAGS: CF, ZF, SF, OF, AF"
+        ],
+        theses: [
+          "<strong>От плавной волны к ступенькам:</strong> живой звук или сигнал — плавный (аналоговый). Чтобы компьютер его понял, сигнал сначала нарезают по времени (<em>дискретизация</em>), а затем округляют высоту каждой точки до чётких ступенек (<em>квантование</em>).",
+          "<strong>Уровни напряжения TTL (5 Вольт):</strong> логический <code>0</code> — это <code>0.0–0.8 В</code>, логическая <code>1</code> — это <code>2.0–5.0 В</code>. Промежуток <code>0.8–2.0 В</code> называют <strong>запрещённой зоной</strong>, чтобы случайные помехи в проводах не перепутали ноль с единицей.",
+          "<strong>Матрёшка единиц памяти:</strong> <strong>Бит</strong> (одна ячейка 0/1) → <strong>Тетрада</strong> (4 бита, половина байта) → <strong>Байт</strong> (8 бит, минимальный «кирпичик» памяти) → <strong>Word</strong> (16 бит) → <strong>DWord</strong> (32 бита) → <strong>QWord</strong> (64 бита).",
+          "<strong>Старший и младший биты (MSB и LSB):</strong> самый левый бит называют <strong>MSB</strong> (старший — он отвечает за знак числа), а самый правый — <strong>LSB</strong> (младший — он говорит, чётное число или нечётное).",
+          "<strong>Little-Endian vs Big-Endian (порядок байтов):</strong> в <strong>Big-Endian</strong> число пишется в память привычно слева направо (старший байт первый — так работают сети). В <strong>Little-Endian</strong> (процессоры Intel/AMD x86) байты кладутся «задом наперёд» — младший байт по младшему адресу, чтобы процессору было удобнее сразу начинать сложение.",
+          "<strong>Флаги процессора EFLAGS:</strong> после каждой операции АЛУ зажигает флаги-подсказки: <code>ZF=1</code> (получился ноль), <code>SF=1</code> (число отрицательное), <code>CF=1</code> (не хватило разрядов при беззнаковом сложении), <code>OF=1</code> (случилось переполнение со знаком), <code>AF=1</code> (перенос между 3-м и 4-м битом)."
+        ],
+        examples: [
+          {
+            title: "Пример 1: Как число 0x12345678 ляжет в память (Little-Endian vs Big-Endian)",
+            steps: [
+              "Разбиваем 32-битное число на 4 байта: старший 12, затем 34, 56, и младший 78.",
+              "Big-Endian (как пишем на бумаге): по адресам [0, 1, 2, 3] ляжет → 12 34 56 78.",
+              "Little-Endian (как хранит твой ПК на x86): младший байт идёт первым → 78 56 34 12."
+            ]
+          },
+          {
+            title: "Пример 2: Читаем 8-битное число 1000 0101₂ по битам",
+            steps: [
+              "Смотрим на левый крайний бит (MSB, бит №7): он равен 1 → число отрицательное.",
+              "Смотрим на правый крайний бит (LSB, бит №0): он равен 1 → число нечётное.",
+              "Всего в числе 8 бит = 1 Байт = 2 тетрады (1000 и 0101)."
+            ]
+          }
+        ],
+        itApps: [
+          { role: "Разработка ПО", desc: "Побитовые флаги настроек (permissions), работа с сетевыми протоколами (перевод htons из Little-Endian в Big-Endian)." },
+          { role: "Кибербезопасность", desc: "Чтение дампов памяти в отладчике: новичок видит 78 56 34 12 и путается, а профи сразу читает адрес 0x12345678." },
+          { role: "Сис. администрирование", desc: "Понимание, почему 32-битная ОС видит максимум 4 ГБ оперативной памяти (2³² адресов), а 64-битная — огромные объёмы." },
+          { role: "Графика и Web", desc: "Каждый пиксель на экране — это 32-битное слово DWord (4 байта: Красный, Зелёный, Синий и Прозрачность RGBA)." }
+        ],
+        posterSvg: `
+          <svg viewBox="0 0 200 300" class="w-full h-full">
+            <rect width="200" height="300" fill="#11151c"/>
+            <rect x="18" y="42" width="164" height="34" rx="6" fill="#22c55e" fill-opacity="0.18" stroke="#22c55e"/>
+            <text x="100" y="63" fill="#86efac" font-size="8.5" font-family="monospace" text-anchor="middle">СВЕТ ВКЛ: 2.0–5.0V (1)</text>
+            <rect x="18" y="82" width="164" height="24" rx="6" fill="#ef4444" fill-opacity="0.2" stroke="#ef4444" stroke-dasharray="3 2"/>
+            <text x="100" y="97" fill="#fca5a5" font-size="7.5" font-family="monospace" text-anchor="middle">ЗАПРЕЩЁННАЯ ЗОНА 0.8-2.0V</text>
+            <rect x="18" y="112" width="164" height="32" rx="6" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8"/>
+            <text x="100" y="132" fill="#7dd3fc" font-size="8.5" font-family="monospace" text-anchor="middle">СВЕТ ВЫКЛ: 0.0–0.8V (0)</text>
+            <polyline points="22,134 52,134 52,55 98,55 98,134 138,134 138,55 178,55" fill="none" stroke="#f5c518" stroke-width="2.5"/>
+            <text x="100" y="168" fill="#f5c518" font-size="8.5" font-family="monospace" text-anchor="middle">LITTLE vs BIG ENDIAN</text>
+            <text x="100" y="185" fill="#9ca3af" font-size="8" font-family="monospace" text-anchor="middle">EFLAGS: CF ZF SF OF AF</text>
+          </svg>
+        `,
+        heroSvg: `
+          <svg viewBox="0 0 420 260" class="w-full h-full">
+            <text x="16" y="24" fill="#f5c518" font-family="monospace" font-size="11" font-weight="bold">КАК ЭЛЕКТРИЧЕСТВО СТАНОВИТСЯ 0 И 1 (TTL 5V)</text>
+            <rect x="16" y="38" width="215" height="42" rx="6" fill="#22c55e" fill-opacity="0.15" stroke="#22c55e"/>
+            <text x="24" y="56" fill="#86efac" font-family="monospace" font-size="10" font-weight="bold">Логическая «1» (HIGH)</text>
+            <text x="24" y="71" fill="#bbf7d0" font-family="monospace" font-size="9">2.0 В — 5.0 В (ток есть)</text>
+
+            <rect x="16" y="86" width="215" height="28" rx="6" fill="#ef4444" fill-opacity="0.18" stroke="#ef4444" stroke-dasharray="4 3"/>
+            <text x="24" y="104" fill="#fca5a5" font-family="monospace" font-size="9.5">Запрещённая зона: 0.8 – 2.0 В</text>
+
+            <rect x="16" y="120" width="215" height="42" rx="6" fill="#38bdf8" fill-opacity="0.15" stroke="#38bdf8"/>
+            <text x="24" y="138" fill="#7dd3fc" font-family="monospace" font-size="10" font-weight="bold">Логический «0» (LOW)</text>
+            <text x="24" y="153" fill="#bae6fd" font-family="monospace" font-size="9">0.0 В — 0.8 В (тока нет)</text>
+
+            <polyline points="245,148 278,148 278,54 328,54 328,148 362,148 362,54 404,54" fill="none" stroke="#f5c518" stroke-width="3"/>
+            <text x="303" y="45" fill="#f5c518" font-family="monospace" font-size="10" text-anchor="middle">1</text>
+            <text x="260" y="160" fill="#38bdf8" font-family="monospace" font-size="10" text-anchor="middle">0</text>
+
+            <text x="16" y="188" fill="#9ca3af" font-family="monospace" font-size="10">Флаги-лампочки процессора EFLAGS:</text>
+            <g transform="translate(16,196)" font-family="monospace" font-size="9.5" font-weight="bold">
+              <rect x="0" y="0" width="72" height="44" rx="6" fill="#1b1d22" stroke="#f5c518"/><text x="36" y="18" fill="#f5c518" text-anchor="middle">CF</text><text x="36" y="33" fill="#9ca3af" font-size="8" text-anchor="middle">Перенос</text>
+              <rect x="78" y="0" width="72" height="44" rx="6" fill="#1b1d22" stroke="#22c55e"/><text x="114" y="18" fill="#4ade80" text-anchor="middle">ZF</text><text x="114" y="33" fill="#9ca3af" font-size="8" text-anchor="middle">Вышел 0</text>
+              <rect x="156" y="0" width="72" height="44" rx="6" fill="#1b1d22" stroke="#f97316"/><text x="192" y="18" fill="#fb923c" text-anchor="middle">SF</text><text x="192" y="33" fill="#9ca3af" font-size="8" text-anchor="middle">Минус (-)</text>
+              <rect x="234" y="0" width="72" height="44" rx="6" fill="#1b1d22" stroke="#ef4444"/><text x="270" y="18" fill="#f87171" text-anchor="middle">OF</text><text x="270" y="33" fill="#9ca3af" font-size="8" text-anchor="middle">Переполн.</text>
+              <rect x="312" y="0" width="76" height="44" rx="6" fill="#1b1d22" stroke="#a855f7"/><text x="350" y="18" fill="#c084fc" text-anchor="middle">AF</text><text x="350" y="33" fill="#9ca3af" font-size="8" text-anchor="middle">BCD-пер.</text>
+            </g>
+          </svg>
+        `,
+        interactiveHtml: `
+          <div class="space-y-3 font-mono text-xs">
+            <div class="text-gray-300 font-sans font-semibold">Как растут единицы данных и как байты лежат в памяти:</div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
+              <div class="p-3 rounded-xl bg-cinema-card border border-cinema-border"><div class="text-cinema-gold font-bold">1 Бит</div><div class="text-gray-400 text-[11px] mt-1">0 или 1</div></div>
+              <div class="p-3 rounded-xl bg-cinema-card border border-cinema-border"><div class="text-sky-400 font-bold">Тетрада</div><div class="text-gray-400 text-[11px] mt-1">4 бита</div></div>
+              <div class="p-3 rounded-xl bg-cinema-card border border-cinema-border"><div class="text-emerald-400 font-bold">Байт</div><div class="text-gray-400 text-[11px] mt-1">8 бит</div></div>
+              <div class="p-3 rounded-xl bg-cinema-card border border-cinema-border"><div class="text-purple-400 font-bold">Word / DWord</div><div class="text-gray-400 text-[11px] mt-1">16 / 32 бита</div></div>
+              <div class="p-3 rounded-xl bg-cinema-card border border-cinema-border col-span-2 sm:col-span-1"><div class="text-rose-400 font-bold">QWord</div><div class="text-gray-400 text-[11px] mt-1">64 бита</div></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div class="p-3 rounded-xl bg-cinema-card border border-sky-500/30">
+                <div class="text-sky-400 font-bold">Big-Endian (Сети, как на бумаге):</div>
+                <div class="text-gray-300 mt-1">Число 0x1234 → [0x12] [0x34]</div>
+              </div>
+              <div class="p-3 rounded-xl bg-cinema-card border border-cinema-gold/30">
+                <div class="text-cinema-gold font-bold">Little-Endian (Процессоры x86):</div>
+                <div class="text-gray-300 mt-1">Число 0x1234 → [0x34] [0x12]</div>
+              </div>
+            </div>
+          </div>
+        `,
+        quiz: [
+          {
+            q: "Какое напряжение в 5-вольтовой логике TTL считается «запрещённой зоной»?",
+            opts: ["0.0 В – 0.8 В", "0.8 В – 2.0 В", "2.0 В – 5.0 В", "4.5 В – 5.0 В"],
+            ans: 1,
+            exp: "0.0–0.8 В — это твёрдый 0, 2.0–5.0 В — твёрдая 1, а середина 0.8–2.0 В запрещена, чтобы помехи не вызывали сбоев."
+          },
+          {
+            q: "Как число 0xAABB (2 байта) запишется в память компьютера с архитектурой Little-Endian (Intel/AMD)?",
+            opts: ["Сначала AA, потом BB", "Сначала BB, потом AA", "Только нулями", "Задом наперёд по битам"],
+            ans: 1,
+            exp: "В Little-Endian младший байт (BB) кладётся по первому (младшему) адресу памяти, а старший (AA) — следом."
+          },
+          {
+            q: "Какой флаг процессора загорится (станет равен 1), если результатом вычитания стал ноль?",
+            opts: ["ZF (Zero Flag)", "SF (Sign Flag)", "OF (Overflow Flag)", "CF (Carry Flag)"],
+            ans: 0,
+            exp: "ZF переводится как Zero Flag (флаг нуля) — он становится 1, когда результат равен нулю."
+          }
+        ]
+      },
+      {
+        id: 2,
+        badge: "ТЕМА 2",
+        shortTitle: "Системы счисления BIN, OCT, HEX",
+        title: "Системы счисления BIN, OCT, HEX",
+        difficulty: "Базовый • Упаковка битов",
+        tag: "OCT_&_HEX_PACK",
+        accent: "#38bdf8",
+        abstract: "Почему компьютер обожает нолики и единички, а человек в них путается. Как шестнадцатеричная система (HEX) сжимает длинный двоичный код в 4 раза, как правильно дописывать нули при группировке по 3 и 4 бита и где мы видим HEX каждый день.",
+        analogy: "Представь длинный поезд из 32 вагонов (нулей и единиц): 1111010111001010... Человек моментально собьётся со счёта. Система HEX — это удобные контейнеры по 4 вагона в каждом. Вместо 32 знаков ты пишешь всего 8 понятных символов (0–9 и A–F), а компьютер мгновенно распаковывает каждый символ обратно в 4 провода!",
+        formulas: [
+          "Восьмеричная (OCT): 8 = 2³ → 1 цифра = 3 бита (триада)",
+          "Шестнадцатеричная (HEX): 16 = 2⁴ → 1 цифра = 4 бита (тетрада)",
+          "Целая часть: делим от запятой ВЛЕВО (нули дописываем СЛЕВА)",
+          "Дробная часть: делим от запятой ВПРАВО (нули дописываем СПРАВА)"
+        ],
+        theses: [
+          "<strong>Почему компьютер работает в BIN (основание 2):</strong> транзистор умеет быть только в двух состояниях — открыт (1) или закрыт (0). Это надёжно и дёшево.",
+          "<strong>Почему программисты любят OCT и HEX:</strong> 8 = 2³ и 16 = 2⁴. Это значит, что для перевода из двоичной в OCT или HEX <strong>не нужно ничего умножать или делить</strong> — достаточно просто разрезать двоичное число на кусочки по 3 или по 4 бита!",
+          "<strong>Главное правило дописывания нулей (ловушка на экзамене!):</strong> всегда начинай резать число <strong>от запятой в стороны</strong>. В <strong>целой части</strong> идём влево, поэтому пустые места добиваем нулями <strong>слева</strong> (0101₂ = 5). В <strong>дробной части</strong> идём вправо, поэтому нули добиваем <strong>справа</strong> (.1₂ = .1000₂ = .8₁₆).",
+          "<strong>4 провода — 1 HEX-цифра:</strong> внутри материнской платы одна HEX-цифра передаётся сразу по 4 параллельным дорожкам за один такт процессора."
+        ],
+        examples: [
+          {
+            title: "Пример 1: Переводим 1011011.10111₂ в HEX (режем по 4 бита)",
+            steps: [
+              "Берём целую часть 1011011 и режем от запятой влево: 101 | 1011.",
+              "В левом куске не хватает 1 цифры до четвёрки — ставим 0 СЛЕВА: 0101 (это 5) и 1011 (это B).",
+              "Берём дробную часть .10111 и режем от запятой вправо: 1011 | 1.",
+              "В правом куске не хватает 3 цифр — ставим нули СПРАВА: 1011 (это B) и 1000 (это 8).",
+              "Собираем ответ: 5B.B8₁₆."
+            ]
+          },
+          {
+            title: "Пример 2: Переводим то же число 1011011.10111₂ в OCT (режем по 3 бита)",
+            steps: [
+              "Целая часть (влево от запятой): 001 | 011 | 011 → 1 3 3₈ (два нуля добавили слева).",
+              "Дробная часть (вправо от запятой): .101 | 110 → .5 6₈ (один ноль добавили справа).",
+              "Ответ: 133.56₈."
+            ]
+          }
+        ],
+        itApps: [
+          { role: "Графика и Web", desc: "Цвета на сайтах пишутся в HEX: #FF0000 — ярко-красный (FF = 255 красного, 00 зелёного, 00 синего)." },
+          { role: "Сис. администрирование", desc: "MAC-адрес сетевой карты (например, 00:1A:2B:3C:4D:5E) — это 6 байт в HEX. А права chmod 755 в Linux — это триады OCT!" },
+          { role: "Разработка ПО", desc: "Удобная запись битовых масок в коде: 0xFF вместо длинного 0b11111111." },
+          { role: "Кибербезопасность", desc: "Просмотр содержимого файлов и сетевых пакетов в Hex-редакторе." }
+        ],
+        posterSvg: `
+          <svg viewBox="0 0 200 300" class="w-full h-full">
+            <rect width="200" height="300" fill="#0d131a"/>
+            <text x="100" y="38" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">BIN • OCT • HEX</text>
+            <g stroke="#38bdf8" stroke-width="2">
+              <line x1="25" y1="65" x2="175" y2="65"/>
+              <line x1="25" y1="90" x2="175" y2="90" stroke="#f5c518"/>
+              <line x1="25" y1="115" x2="175" y2="115"/>
+              <line x1="25" y1="140" x2="175" y2="140" stroke="#f5c518"/>
+            </g>
+            <text x="100" y="168" fill="#f5c518" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">0101₂ = 0x5</text>
+            <text x="100" y="186" fill="#9ca3af" font-family="monospace" font-size="8.5" text-anchor="middle">4 бита = 1 HEX-цифра</text>
+            <text x="100" y="202" fill="#38bdf8" font-family="monospace" font-size="8.5" text-anchor="middle">#RRGGBB • MAC-адреса</text>
+          </svg>
+        `,
+        heroSvg: `
+          <svg viewBox="0 0 420 260" class="w-full h-full">
+            <text x="16" y="24" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">КАК РЕЗАТЬ ЧИСЛО НА ТЕТРАДЫ (ПО 4 БИТА ДЛЯ HEX)</text>
+            <rect x="16" y="38" width="388" height="80" rx="8" fill="#161920" stroke="#2a2d35"/>
+            <text x="28" y="58" fill="#9ca3af" font-family="monospace" font-size="9.5">Исходное число: 1011011 . 10111₂</text>
+            <text x="28" y="80" fill="#f5c518" font-family="monospace" font-size="11" font-weight="bold">Целая (← влево): [0]101  1011 .</text>
+            <text x="225" y="80" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">Дробная (→ вправо): 1011  1[000]</text>
+            <text x="28" y="103" fill="#4ade80" font-family="monospace" font-size="11" font-weight="bold">Итог в HEX:        5     B  .    B     8₁₆</text>
+
+            <text x="16" y="140" fill="#9ca3af" font-family="monospace" font-size="9.5">4 провода шины передают тетраду 0xB (1011₂) за 1 такт:</text>
+            <g transform="translate(16,150)" font-family="monospace" font-size="10">
+              <line x1="65" y1="12" x2="290" y2="12" stroke="#f5c518" stroke-width="2.5"/><text x="0" y="16" fill="#f5c518">Вес 8:</text><text x="302" y="16" fill="#f5c518">5V → 1</text>
+              <line x1="65" y1="34" x2="290" y2="34" stroke="#4b5563" stroke-width="2"/><text x="0" y="38" fill="#9ca3af">Вес 4:</text><text x="302" y="38" fill="#9ca3af">0V → 0</text>
+              <line x1="65" y1="56" x2="290" y2="56" stroke="#f5c518" stroke-width="2.5"/><text x="0" y="60" fill="#f5c518">Вес 2:</text><text x="302" y="60" fill="#f5c518">5V → 1</text>
+              <line x1="65" y1="78" x2="290" y2="78" stroke="#f5c518" stroke-width="2.5"/><text x="0" y="82" fill="#f5c518">Вес 1:</text><text x="302" y="82" fill="#f5c518">5V → 1</text>
+            </g>
+          </svg>
+        `,
+        interactiveHtml: `
+          <div class="space-y-3 font-mono text-xs">
+            <div class="text-gray-300 font-sans font-semibold">Шпаргалка перевода 4 бит ↔ HEX (0..F):</div>
+            <div class="grid grid-cols-4 sm:grid-cols-8 gap-2 text-center">
+              ${Array.from({length:16}, (_, i) => `
+                <div class="p-2 rounded-lg bg-cinema-card border border-cinema-border">
+                  <div class="text-cinema-gold font-bold">${i.toString(16).toUpperCase()}₁₆</div>
+                  <div class="text-gray-300 mt-0.5">${i.toString(2).padStart(4,'0')}</div>
+                  <div class="text-gray-500 text-[10px]">${i}₁₀</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `,
+        quiz: [
+          {
+            q: "Куда нужно дописывать недостающие нули в ДРОБНОЙ части числа при переводе в HEX?",
+            opts: ["Слева от дробной части", "Справа в конце дробной части", "Нули дописывать нельзя", "Перед целой частью"],
+            ans: 1,
+            exp: "Дробная часть разбивается от запятой вправо, поэтому недостающие нули дописываются справа (например, .1₂ = .1000₂ = .8₁₆)."
+          },
+          {
+            q: "Сколько бит кодирует одна шестнадцатеричная (HEX) цифра?",
+            opts: ["2 бита", "3 бита", "4 бита (тетрада)", "8 бит"],
+            ans: 2,
+            exp: "Так как 16 = 2⁴, одна HEX-цифра заменяет ровно 4 бита (тетраду)."
+          },
+          {
+            q: "Переведи двоичное число 10101111₂ в HEX:",
+            opts: ["0xAF", "0xFA", "0x9F", "0xB7"],
+            ans: 0,
+            exp: "Делим пополам по 4 бита: 1010₂ = 10 = A, 1111₂ = 15 = F. Итого: 0xAF."
+          }
+        ]
+      },
+      {
+        id: 3,
+        badge: "ТЕМА 3",
+        shortTitle: "Двоично-десятичные (BCD) и символьные коды",
+        title: "Двоично-десятичные (BCD) и символьные коды",
+        difficulty: "Средний • Деньги, датчики и клавиатура",
+        tag: "BCD_GRAY_ASCII",
+        accent: "#a855f7",
+        abstract: "Зачем банкам код BCD 8421 и почему комбинации 1010–1111 в нём запрещены. Как работает код Грея, в котором при счёте меняется только 1 бит. И как нажатие клавиши на клавиатуре превращается из скан-кода в букву ASCII или UTF-8.",
+        analogy: "Обычный перевод десятичных дробей (например, 0.1 рубля) в двоичную систему даёт бесконечную дробь и копейки начинают теряться. Код BCD решает это просто: он не переводит всё число целиком, а берёт каждую десятичную цифру по отдельности и сажает её в свой 4-битный «вагончик». А код Грея — как кодовый замок, где за один шаг можно повернуть только одно колёсико на 1 деление, чтобы датчик никогда не ошибся!",
+        formulas: [
+          "BCD 8421: цифры 0..9 (0000..1001); 1010..1111 — запрещены!",
+          "Код Айкена (2421) и Excess-3 (+3): инверсия бит = 9 - цифра",
+          "Код Грея: G = B ⊕ (B >> 1) — соседи отличаются на 1 бит",
+          "ASCII регистр: 'a' (0x61) = 'A' (0x41) + 0x20 (5-й бит)",
+          "Клавиатура: Break (отпустили) = Make (нажали) | 0x80"
+        ],
+        theses: [
+          "<strong>BCD 8421 и псевдотетрады:</strong> в коде BCD каждая десятичная цифра (от 0 до 9) записывается 4 битами. Комбинации <code>1010..1111</code> (числа от 10 до 15) здесь не используются и называются <strong>псевдотетрадами</strong>.",
+          "<strong>Коды Айкена (2421) и Excess-3 (с избытком 3):</strong> хитрые коды, где если перевернуть все биты (0 на 1, а 1 на 0), получится дополнение цифры до 9. Это помогает старым калькуляторам легко вычитать числа.",
+          "<strong>Код Грея (защита от дребезга):</strong> в обычном счёте при переходе от 3 (<code>011</code>) к 4 (<code>100</code>) меняются сразу три бита — если один контакт сработает на миллисекунду позже, датчик прочитает мусор. В коде Грея при каждом шаге меняется <strong>ровно 1 бит</strong>.",
+          "<strong>Как хранится текст (ASCII и UTF-8):</strong> в таблице ASCII заглавная <code>'A'</code> (65 = <code>0x41</code>) и строчная <code>'a'</code> (97 = <code>0x61</code>) отличаются ровно на 32 (<code>0x20</code> — один 5-й бит). UTF-8 умеет хранить все языки мира (от 1 до 4 байт на символ), оставаясь совместимым с ASCII.",
+          "<strong>Как работает клавиатура:</strong> когда ты жмёшь клавишу, она шлёт компьютеру не букву, а номер кнопки — <strong>Make-код</strong> (и дёргает прерывание <code>IRQ1</code>). Когда отпускаешь — шлёт <strong>Break-код</strong> (тот же номер, но со старшим битом = 1: <code>Make | 0x80</code>)."
+        ],
+        examples: [
+          {
+            title: "Пример 1: Записываем число 59 в BCD 8421 и Excess-3",
+            steps: [
+              "В BCD 8421 берём 5 (0101) и 9 (1001) по отдельности → 0101 1001₂.",
+              "В Excess-3 просто прибавляем +3 к каждой цифре перед переводом: 5+3=8 (1000), 9+3=12 (1100) → 1000 1100₂."
+            ]
+          },
+          {
+            title: "Пример 2: Меняем регистр буквы 'B' (0x42) в нижний 'b'",
+            steps: [
+              "'B' в двоичном виде: 0100 0010₂ (0x42).",
+              "Включаем 5-й бит (прибавляем 0x20 = 0010 0000₂): 0110 0010₂ = 0x62 = 'b'."
+            ]
+          }
+        ],
+        itApps: [
+          { role: "Разработка ПО", desc: "Банковские и бухгалтерские программы (тип Decimal), чтобы при расчёте зарплаты не пропала копейка." },
+          { role: "Кибербезопасность", desc: "Аппаратные кейлоггеры перехватывают скан-коды Make/Break прямо с шины клавиатуры ещё до того, как ОС превратит их в символы." },
+          { role: "Сис. администрирование", desc: "Настройка кодировок UTF-8 на серверах и промышленных датчиков положения вала (энкодеров) на коде Грея." },
+          { role: "Графика и Web", desc: "В JavaScript свойство event.code возвращает физический скан-код клавиши (например, KeyW), независимо от русской или английской раскладки." }
+        ],
+        posterSvg: `
+          <svg viewBox="0 0 200 300" class="w-full h-full">
+            <rect width="200" height="300" fill="#140f1f"/>
+            <text x="100" y="38" fill="#c084fc" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">BCD • GRAY • ASCII</text>
+            <g transform="translate(20,55)" font-family="monospace" font-size="8.5">
+              <rect x="0" y="0" width="160" height="34" rx="6" fill="#1b1d22" stroke="#c084fc"/>
+              <text x="10" y="15" fill="#fff">BCD: 59 = 0101 1001</text>
+              <text x="10" y="28" fill="#f87171">1010..1111 = запрещены</text>
+
+              <rect x="0" y="44" width="160" height="34" rx="6" fill="#1b1d22" stroke="#f5c518"/>
+              <text x="10" y="59" fill="#f5c518">ГРЕЙ: 011 → 010 → 110</text>
+              <text x="10" y="72" fill="#9ca3af">Меняется только 1 бит!</text>
+
+              <rect x="0" y="88" width="160" height="44" rx="6" fill="#1b1d22" stroke="#38bdf8"/>
+              <text x="10" y="104" fill="#7dd3fc">'A' = 0x41  |  'a' = 0x61</text>
+              <text x="10" y="118" fill="#4ade80">Разница = 0x20 (1 бит)</text>
+            </g>
+          </svg>
+        `,
+        heroSvg: `
+          <svg viewBox="0 0 420 260" class="w-full h-full">
+            <text x="16" y="24" fill="#c084fc" font-family="monospace" font-size="11" font-weight="bold">BCD ДЛЯ ДЕНЕГ, КОД ГРЕЯ И СКАН-КОДЫ КЛАВИАТУРЫ</text>
+            <g transform="translate(16,38)" font-family="monospace" font-size="9.5">
+              <rect x="0" y="0" width="388" height="92" rx="8" fill="#161920" stroke="#2a2d35"/>
+              <text x="12" y="20" fill="#f5c518" font-weight="bold">Цифра   BCD 8421   Айкена 2421   Excess-3 (+3)   Код Грея</text>
+              <text x="12" y="38" fill="#e5e7eb">  0       0000        0000         0011          0000</text>
+              <text x="12" y="54" fill="#e5e7eb">  4       0100        0100         0111          0110</text>
+              <text x="12" y="70" fill="#e5e7eb">  5       0101        1011         1000          0111</text>
+              <text x="12" y="86" fill="#7dd3fc">  9       1001        1111         1100          1101</text>
+            </g>
+
+            <g transform="translate(16,144)" font-family="monospace" font-size="10">
+              <rect x="0" y="0" width="190" height="98" rx="8" fill="#1b1d22" stroke="#38bdf8"/>
+              <text x="12" y="20" fill="#38bdf8" font-weight="bold">ASCII: заглавная ↔ строчная</text>
+              <text x="12" y="40" fill="#fff">'A' = 0100 0001 (0x41)</text>
+              <text x="12" y="58" fill="#fff">'a' = 0110 0001 (0x61)</text>
+              <text x="12" y="78" fill="#4ade80" font-size="9">Меняем 5-й бит (0x20)!</text>
+
+              <rect x="200" y="0" width="188" height="98" rx="8" fill="#1b1d22" stroke="#c084fc"/>
+              <text x="212" y="20" fill="#c084fc" font-weight="bold">Клавиатура (IRQ1)</text>
+              <text x="212" y="40" fill="#fff">Нажали (Make):   0x1E</text>
+              <text x="212" y="58" fill="#fff">Отпустили (Break): 0x9E</text>
+              <text x="212" y="78" fill="#9ca3af" font-size="9">Break = Make | 0x80</text>
+            </g>
+          </svg>
+        `,
+        interactiveHtml: `
+          <div class="overflow-x-auto">
+            <table class="w-full text-center font-mono text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-cinema-border text-cinema-gold">
+                  <th class="py-2">Цифра</th>
+                  <th class="py-2">BCD 8421</th>
+                  <th class="py-2">Айкена 2421</th>
+                  <th class="py-2">Excess-3 (+3)</th>
+                  <th class="py-2">Код Грея</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-cinema-border/50 text-gray-200">
+                ${[
+                  [0,'0000','0000','0011','0000'],
+                  [1,'0001','0001','0100','0001'],
+                  [2,'0010','0010','0101','0011'],
+                  [3,'0011','0011','0110','0010'],
+                  [4,'0100','0100','0111','0110'],
+                  [5,'0101','1011','1000','0111'],
+                  [6,'0110','1100','1001','0101'],
+                  [7,'0111','1101','1010','0100'],
+                  [8,'1000','1110','1011','1100'],
+                  [9,'1001','1111','1100','1101']
+                ].map(r => `<tr><td class="py-1.5 font-bold text-white">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="text-sky-400">${r[4]}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        `,
+        quiz: [
+          {
+            q: "Почему комбинации 1010..1111 в коде BCD 8421 называются псевдотетрадами и запрещены?",
+            opts: ["Они занимают 5 бит", "В десятичной системе нет одной цифры для чисел 10–15", "Они вызывают короткое замыкание", "Они используются только для букв"],
+            ans: 1,
+            exp: "В BCD каждая тетрада кодирует строго одну десятичную цифру от 0 до 9 (0000..1001). Комбинации 10..15 там лишние."
+          },
+          {
+            q: "В чём главная фишка кода Грея?",
+            opts: ["Два соседних числа отличаются ровно в одном бите", "Он сжимает текст в 2 раза", "Он нужен только для отрицательных чисел", "В нём нет единиц"],
+            ans: 0,
+            exp: "Изменение всего одного бита за шаг защищает датчики и схемы от ложных срабатываний при переключении."
+          },
+          {
+            q: "Как клавиатура сообщает компьютеру, что пользователь ОТПУСТИЛ клавишу?",
+            opts: ["Посылает ноль", "Берёт код нажатия (Make) и ставит старший бит в 1 (Make | 0x80)", "Посылает ASCII-код пробела", "Выключает питание порта"],
+            ans: 1,
+            exp: "Код отпускания (Break) равен коду нажатия (Make) с установленным 7-м битом (маска 0x80)."
+          }
+        ]
+      },
+      {
+        id: 4,
+        badge: "ТЕМА 4",
+        shortTitle: "Перевод чисел между системами и проверка ошибок",
+        title: "Перевод чисел между системами и проверка ошибок",
+        difficulty: "Средний • Схема Горнера и точность",
+        tag: "HORNER_&_CHECK",
+        accent: "#22c55e",
+        abstract: "Как быстро переводить числа без калькулятора степеней по схеме Горнера, почему обычное число 0.1 превращается в бесконечную дробь в памяти компьютера и как за 5 секунд проверить, не ошибся ли ты при переводе на контрольной.",
+        analogy: "Схема Горнера — это как спуск с лестницы: вместо того чтобы каждый раз считать высокие степени (8⁴, 8³, 8²), ты берёшь первую цифру, умножаешь на основание, прибавляешь следующую — и так до самого низа. А почему 0.1 в двоичной системе бесконечна? Точно так же, как 1/3 в нашей десятичной системе даёт бесконечные 0.33333... — просто основание 2 не делится на 5!",
+        formulas: [
+          "Схема Горнера: ((a₂·q + a₁)·q + a₀) — без возведения в степень!",
+          "Из 10-й в q: целую часть ДЕЛИМ на q, дробную УМНОЖАЕМ на q",
+          "Погрешность обрыва дроби на m-м знаке: Δ ≤ q⁻ᵐ",
+          "Быстрая проверка: сумма цифр по mod (q - 1) должна совпасть!"
+        ],
+        theses: [
+          "<strong>Схема Горнера (перевод в 10-ю систему):</strong> умножай старшую цифру на основание <code>q</code>, прибавляй следующую цифру, снова умножай на <code>q</code> — и так до конца. Никаких степеней считать не нужно!",
+          "<strong>Перевод из 10-й в любую другую (q):</strong> <strong>целую часть</strong> делим уголком на <code>q</code> и собираем остатки <strong>снизу вверх</strong>. <strong>Дробную часть</strong> умножаем на <code>q</code> и забираем целые части <strong>сверху вниз</strong>.",
+          "<strong>Почему 0.1 + 0.2 ≠ 0.3 в компьютере:</strong> дробь <code>0.1₁₀</code> (одна десятая) в двоичной системе превращается в бесконечную периодическую дробь <code>0.0001100110011...₂</code>. Память не бесконечна, дробь обрезают на <code>m</code>-м знаке, и возникает микроскопическая ошибка <code>Δ ≤ q⁻ᵐ</code>.",
+          "<strong>Лайфхак для самопроверки по модулю (q - 1):</strong> сложи все цифры числа в системе <code>q</code> и найди остаток от деления на <code>(q - 1)</code>. Он обязан совпасть с остатком от деления десятичного числа на <code>(q - 1)</code>! Для двоичной системы (q=2) проверяют по <code>mod 3</code> (чередуя знаки + и - у бит)."
+        ],
+        examples: [
+          {
+            title: "Пример 1: Переводим 235₈ в десятичную по схеме Горнера и проверяем себя",
+            steps: [
+              "Шаг 1: берём первую цифру 2, умножаем на 8 и прибавляем 3 → 2 × 8 + 3 = 19.",
+              "Шаг 2: результат 19 умножаем на 8 и прибавляем 5 → 19 × 8 + 5 = 157₁₀.",
+              "Проверка по mod (8 - 1 = 7): сумма цифр 2+3+5 = 10 (остаток от 7 равен 3). Делим 157 на 7 = 22 и остаток 3. Остатки совпали (3 = 3) — решено без ошибок!"
+            ]
+          },
+          {
+            title: "Пример 2: Переводим дробь 0.375₁₀ в двоичную",
+            steps: [
+              "0.375 × 2 = 0.75 → целая часть 0",
+              "0.75 × 2 = 1.50 → целая часть 1 (отбрасываем единицу, остаётся 0.50)",
+              "0.50 × 2 = 1.00 → целая часть 1 (дробь стала 0 — стоп!).",
+              "Читаем сверху вниз: 0.011₂."
+            ]
+          }
+        ],
+        itApps: [
+          { role: "Разработка ПО", desc: "Функции int('235', 8) в Python или parseInt('235', 8) в JS внутри работают именно по быстрой схеме Горнера." },
+          { role: "Кибербезопасность", desc: "Схема Горнера — основа быстрого возведения в степень по модулю в алгоритмах шифрования RSA." },
+          { role: "Сис. администрирование", desc: "Контрольные суммы и проверка целостности переданных пакетов по остаткам от деления." },
+          { role: "Графика и Web", desc: "Понимание, почему при анимации координат с шагом 0.1 накапливается ошибка округления и объекты могут чуть-чуть съезжать." }
+        ],
+        posterSvg: `
+          <svg viewBox="0 0 200 300" class="w-full h-full">
+            <rect width="200" height="300" fill="#0c1813"/>
+            <text x="100" y="38" fill="#4ade80" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">ГОРНЕР И ПРОВЕРКА</text>
+            <g transform="translate(20,55)" font-family="monospace" font-size="8.5" fill="#e5e7eb">
+              <rect x="0" y="0" width="160" height="42" rx="6" fill="#1b1d22" stroke="#4ade80"/>
+              <text x="10" y="16" fill="#4ade80">Без степеней (Горнер):</text>
+              <text x="10" y="30" fill="#fff">((a₂·q + a₁)·q + a₀)</text>
+
+              <rect x="0" y="52" width="160" height="36" rx="6" fill="#1b1d22" stroke="#f5c518"/>
+              <text x="10" y="67" fill="#f5c518">Ошибка обрыва дроби:</text>
+              <text x="10" y="80" fill="#fff">Δ ≤ q⁻ᵐ</text>
+
+              <rect x="0" y="98" width="160" height="38" rx="6" fill="#1b1d22" stroke="#38bdf8"/>
+              <text x="10" y="113" fill="#38bdf8">Проверка перевода:</text>
+              <text x="10" y="126" fill="#fff">Остаток от (q - 1)</text>
+            </g>
+          </svg>
+        `,
+        heroSvg: `
+          <svg viewBox="0 0 420 260" class="w-full h-full">
+            <text x="16" y="24" fill="#4ade80" font-family="monospace" font-size="11" font-weight="bold">СХЕМА ГОРНЕРА И ЛАЙФХАК ПРОВЕРКИ ПО МОДУЛЮ (q - 1)</text>
+            <rect x="16" y="38" width="388" height="90" rx="8" fill="#161920" stroke="#4ade80"/>
+            <text x="28" y="58" fill="#4ade80" font-family="monospace" font-size="10" font-weight="bold">Перевод 235₈ → 10-я система «лесенкой» (без степеней):</text>
+            <text x="28" y="80" fill="#fff" font-family="monospace" font-size="11">1) 2 · 8 + 3 = 19</text>
+            <text x="28" y="100" fill="#fff" font-family="monospace" font-size="11">2) 19 · 8 + 5 = 157₁₀</text>
+            <text x="220" y="90" fill="#f5c518" font-family="monospace" font-size="10">Всего 2 умножения!</text>
+
+            <rect x="16" y="140" width="188" height="102" rx="8" fill="#1b1d22" stroke="#f5c518"/>
+            <text x="28" y="160" fill="#f5c518" font-family="monospace" font-size="10" font-weight="bold">Ошибка обрыва дроби</text>
+            <text x="28" y="182" fill="#fff" font-family="monospace" font-size="11">Δ ≤ q⁻ᵐ</text>
+            <text x="28" y="202" fill="#9ca3af" font-family="monospace" font-size="9">0.1₁₀ = 0.000110011...₂</text>
+            <text x="28" y="218" fill="#9ca3af" font-family="monospace" font-size="9">Обрезали → малая Δ</text>
+
+            <rect x="216" y="140" width="188" height="102" rx="8" fill="#1b1d22" stroke="#38bdf8"/>
+            <text x="228" y="160" fill="#38bdf8" font-family="monospace" font-size="10" font-weight="bold">Проверка по (8 - 1 = 7)</text>
+            <text x="228" y="182" fill="#fff" font-family="monospace" font-size="9.5">235₈: (2+3+5) mod 7 = 3</text>
+            <text x="228" y="202" fill="#fff" font-family="monospace" font-size="9.5">157₁₀: 157 mod 7 = 3</text>
+            <text x="228" y="222" fill="#4ade80" font-family="monospace" font-size="9.5">3 = 3 → Ошибок нет ✓</text>
+          </svg>
+        `,
+        interactiveHtml: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono text-xs">
+            <div class="p-4 rounded-xl bg-cinema-card border border-cinema-border">
+              <div class="text-cinema-gold font-bold mb-2">Целое делим (157₁₀ → OCT):</div>
+              <div class="space-y-1 text-gray-300">
+                <div>157 ÷ 8 = 19 (ост. <span class="text-emerald-400 font-bold">5</span>) ↑</div>
+                <div>19 ÷ 8  = 2  (ост. <span class="text-emerald-400 font-bold">3</span>) ↑</div>
+                <div>2 ÷ 8   = 0  (ост. <span class="text-emerald-400 font-bold">2</span>) ↑</div>
+                <div class="text-white font-bold pt-1">Читаем снизу вверх: 235₈</div>
+              </div>
+            </div>
+            <div class="p-4 rounded-xl bg-cinema-card border border-cinema-border">
+              <div class="text-sky-400 font-bold mb-2">Дробь умножаем (0.625₁₀ → BIN):</div>
+              <div class="space-y-1 text-gray-300">
+                <div>0.625 × 2 = <span class="text-cinema-gold font-bold">1</span>.25 ↓</div>
+                <div>0.250 × 2 = <span class="text-cinema-gold font-bold">0</span>.50 ↓</div>
+                <div>0.500 × 2 = <span class="text-cinema-gold font-bold">1</span>.00 ↓</div>
+                <div class="text-white font-bold pt-1">Читаем сверху вниз: 0.101₂</div>
+              </div>
+            </div>
+          </div>
+        `,
+        quiz: [
+          {
+            q: "Как перевести ДРОБНУЮ часть десятичного числа в двоичную систему?",
+            opts: ["Делить на 2 и собирать остатки снизу вверх", "Умножать на 2 и забирать целые части сверху вниз", "Прибавить 127", "Разбить на тетрады"],
+            ans: 1,
+            exp: "Целая часть переводится делением (остатки снизу вверх), а дробная — умножением на основание (целые части сверху вниз)."
+          },
+          {
+            q: "Почему десятичное число 0.1 нельзя абсолютно точно записать в двоичной памяти компьютера?",
+            opts: ["Оно слишком большое", "В двоичной системе 0.1 превращается в бесконечную дробь 0.000110011...", "В компьютере запрещены дроби", "Оно отрицательное"],
+            ans: 1,
+            exp: "Десятичная 1/10 при делении на 2 даёт бесконечный период, поэтому при записи в конечную ячейку памяти возникает крошечная погрешность Δ ≤ 2⁻ᵐ."
+          },
+          {
+            q: "По какому модулю можно мгновенно проверить правильность перевода из 16-ричной системы (q = 16) в десятичную?",
+            opts: ["mod 15 (q - 1)", "mod 16", "mod 2", "mod 8"],
+            ans: 0,
+            exp: "Сумма цифр в системе q по модулю (q - 1) всегда равна остатку от деления числа на (q - 1). Для HEX это 16 - 1 = 15."
+          }
+        ]
+      },
+      {
+        id: 5,
+        badge: "ТЕМА 5",
+        shortTitle: "Знаковые числа: ПК, ЗК, ДК и защита от переполнения",
+        title: "Знаковые числа: ПК, ЗК, ДК и защита от переполнения",
+        difficulty: "Средний • Как процессор хранит минус",
+        tag: "SIGNED_&_OVERFLOW",
+        accent: "#f97316",
+        abstract: "У процессора нет клавиши «минус» — есть только биты 0 и 1. Узнаем, как работает Прямой код (ПК), Обратный код (ЗК) и гениальный Дополнительный код (ДК), который позволяет заменить вычитание обычным сложением. И как второй знаковый бит ловит переполнение.",
+        analogy: "Представь механический счётчик пробега в машине на 3 цифры (000..999). Если от 000 отмотать 1 километр назад, счётчик покажет 999! Если теперь к 999 прибавить 5 (999 + 5 = 1004, а лишняя тысяча отваливается), получится 004 — мы только что вычли 1 из 5 с помощью обычного сложения! Именно так работает Дополнительный код (ДК) в каждом процессоре.",
+        formulas: [
+          "Диапазон 8 бит (ДК): от -128 до +127  [-2ⁿ⁻¹ ; 2ⁿ⁻¹ - 1]",
+          "Прямой код (ПК): [знак 1] + обычный модуль",
+          "Обратный код (ЗК): [знак 1] + перевёрнутые биты (0↔1)",
+          "Дополнительный код (ДК): Обратный код + 1",
+          "Модифицированный код (S1 S0): Переполнение OF = S1 ⊕ S0"
+        ],
+        theses: [
+          "<strong>Знаковый разряд:</strong> самый левый бит отвечает за знак: <code>0</code> — число положительное (+), <code>1</code> — отрицательное (-). Для положительных чисел все коды (ПК, ЗК, ДК) выглядят <strong>абсолютно одинаково</strong>!",
+          "<strong>Прямой код (ПК):</strong> просто ставим <code>1</code> в начало. Минус такого подхода: появляются <strong>два нуля</strong> (<code>+0 = 00000000</code> и <code>-0 = 10000000</code>), а складывать положительное с отрицательным неудобно.",
+          "<strong>Обратный код (ЗК):</strong> для отрицательного числа оставляем <code>1</code> в знаке, а все остальные биты переворачиваем (<code>0 → 1</code>, <code>1 → 0</code>). Два нуля всё ещё мешают.",
+          "<strong>Дополнительный код (ДК = ЗК + 1):</strong> прибавляем <code>1</code> к обратному коду. Теперь <strong>ноль только один</strong> (<code>00000000</code>), а освободившийся код <code>10000000</code> используется для числа <code>-128</code>. Главное чудо: в ДК процессор может вычитать числа с помощью обычного сумматора!",
+          "<strong>Двойной знак S1 S0 (защита от переполнения):</strong> если в 8-битной ячейке сложить <code>70 + 70 = 140</code>, число не влезет в лимит <code>+127</code> и станет «отрицательным». Чтобы процессор сразу поймал эту аварию, знак дублируют двумя битами <code>S1 S0</code> (<code>00</code> — плюс, <code>11</code> — минус). Если после расчёта биты стали разными (<code>01</code> или <code>10</code>), срабатывает тревога: <code>OF = S1 ⊕ S0 = 1</code>."
+        ],
+        examples: [
+          {
+            title: "Пример 1: Превращаем -45 в 8-битный Дополнительный код (ДК)",
+            steps: [
+              "1. Записываем модуль +45 в 8 бит: 0010 1101₂.",
+              "2. Прямой код (ПК) для -45: ставим 1 в начало → 1010 1101₂.",
+              "3. Обратный код (ЗК): переворачиваем все биты после знака → 1101 0010₂.",
+              "4. Дополнительный код (ДК): прибавляем +1 → 1101 0011₂ (0xD3). Готово!"
+            ]
+          },
+          {
+            title: "Пример 2: Как двойной знак S1 S0 ловит переполнение (70 + 70)",
+            steps: [
+              "+70 с двойным знаком: 00 100 0110₂.",
+              "Складываем 70 + 70: 00 100 0110 + 00 100 0110 = 01 000 1100₂.",
+              "Смотрим на два левых бита S1 S0: они равны 01 (не совпали!). Значит, число вылезло за +127 (OF = 1)."
+            ]
+          }
+        ],
+        itApps: [
+          { role: "Разработка ПО", desc: "Все привычные типы int8, int32, int64 в C++, Java, C#, Rust и Go хранятся в памяти именно в Дополнительном коде (Two's Complement)." },
+          { role: "Кибербезопасность", desc: "Знаменитый баг Integer Overflow: если к максимальному положительному числу +2 147 483 647 (INT_MAX) прибавить 1, оно превратится в -2 147 483 648!" },
+          { role: "Сис. администрирование", desc: "Значение -1 в 32-битном коде ошибок Linux выглядит в логах как 0xFFFFFFFF (все 32 единицы)." },
+          { role: "Графика и Web", desc: "В JavaScript все побитовые операции (|, &, ^, <<) автоматически переводят числа в 32-битный дополнительный код." }
+        ],
+        posterSvg: `
+          <svg viewBox="0 0 200 300" class="w-full h-full">
+            <rect width="200" height="300" fill="#1b110b"/>
+            <text x="100" y="38" fill="#fb923c" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">ПК • ЗК • ДК • МДК</text>
+            <g transform="translate(20,55)" font-family="monospace" font-size="8.5" fill="#fff">
+              <rect x="0" y="0" width="160" height="30" rx="6" fill="#1b1d22" stroke="#9ca3af"/>
+              <text x="10" y="19">ПК (-45): 1 0101101</text>
+
+              <rect x="0" y="38" width="160" height="30" rx="6" fill="#1b1d22" stroke="#38bdf8"/>
+              <text x="10" y="57">ЗК (-45): 1 1010010</text>
+
+              <rect x="0" y="76" width="160" height="30" rx="6" fill="#1b1d22" stroke="#f5c518"/>
+              <text x="10" y="95" fill="#f5c518">ДК (-45): 1 1010011</text>
+
+              <rect x="0" y="114" width="160" height="38" rx="6" fill="#1b1d22" stroke="#ef4444"/>
+              <text x="10" y="130" fill="#fca5a5">Двойной знак: S1 S0</text>
+              <text x="10" y="144" fill="#f87171">S1 ≠ S0 → Переполнение!</text>
+            </g>
+          </svg>
+        `,
+        heroSvg: `
+          <svg viewBox="0 0 420 260" class="w-full h-full">
+            <text x="16" y="24" fill="#fb923c" font-family="monospace" font-size="11" font-weight="bold">КАК ЗАПИСАТЬ -45 В ПАМЯТИ И ПОЙМАТЬ ПЕРЕПОЛНЕНИЕ</text>
+            <g transform="translate(16,38)" font-family="monospace" font-size="10">
+              <rect x="0" y="0" width="388" height="106" rx="8" fill="#161920" stroke="#2a2d35"/>
+              <text x="12" y="20" fill="#9ca3af">Число -45 в 8-битной ячейке:</text>
+              <text x="12" y="42" fill="#e5e7eb">ПК (Прямой):         [1] 010 1101  (минус: два нуля)</text>
+              <text x="12" y="64" fill="#7dd3fc">ЗК (Обратный):       [1] 101 0010  (перевернули биты)</text>
+              <text x="12" y="86" fill="#f5c518" font-weight="bold">ДК (Дополнительный): [1] 101 0011  (ЗК + 1; главный код)</text>
+            </g>
+
+            <g transform="translate(16,156)" font-family="monospace" font-size="10">
+              <rect x="0" y="0" width="388" height="86" rx="8" fill="#1b1d22" stroke="#ef4444"/>
+              <text x="12" y="20" fill="#fb923c" font-weight="bold">Защита двойным знаком (S1 S0):</text>
+              <text x="12" y="42" fill="#4ade80">S1S0 = 00 → нормальный «+»  |  S1S0 = 11 → нормальный «-»</text>
+              <text x="12" y="64" fill="#f87171" font-weight="bold">S1S0 = 01 или 10 → АВАРИЯ! Число не влезло (OF = 1)</text>
+            </g>
+          </svg>
+        `,
+        interactiveHtml: `
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 font-mono text-xs text-center">
+            <div class="p-3 rounded-xl bg-cinema-card border border-emerald-500/40">
+              <div class="text-emerald-400 font-bold text-sm">S1 S0 = 00</div>
+              <div class="text-gray-300 mt-1">Всё ок: число с плюсом</div>
+              <div class="text-gray-500 mt-1">OF = 0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-cinema-card border border-rose-500/50">
+              <div class="text-rose-400 font-bold text-sm">S1 S0 = 01</div>
+              <div class="text-gray-300 mt-1">Вылезли за +127!</div>
+              <div class="text-rose-400 font-bold mt-1">OF = 1</div>
+            </div>
+            <div class="p-3 rounded-xl bg-cinema-card border border-rose-500/50">
+              <div class="text-rose-400 font-bold text-sm">S1 S0 = 10</div>
+              <div class="text-gray-300 mt-1">Вылезли за -128!</div>
+              <div class="text-rose-400 font-bold mt-1">OF = 1</div>
+            </div>
+            <div class="p-3 rounded-xl bg-cinema-card border border-emerald-500/40">
+              <div class="text-emerald-400 font-bold text-sm">S1 S0 = 11</div>
+              <div class="text-gray-300 mt-1">Всё ок: число с минусом</div>
+              <div class="text-gray-500 mt-1">OF = 0</div>
+            </div>
+          </div>
+        `,
+        quiz: [
+          {
+            q: "Какое самое маленькое и самое большое число помещается в 8 бит в Дополнительном коде (ДК)?",
+            opts: ["От -127 до +127", "От -128 до +127", "От 0 до 255", "От -256 до +255"],
+            ans: 1,
+            exp: "Так как в ДК ноль только один (00000000), освобождается код 10000000 для числа -128. Диапазон: [-128 ; +127]."
+          },
+          {
+            q: "Как получить Дополнительный код (ДК) отрицательного числа из Обратного кода (ЗК)?",
+            opts: ["Отнять 1", "Прибавить 1", "Умножить на 2", "Ничего не менять"],
+            ans: 1,
+            exp: "Формула простая: ДК = ЗК + 1 (переворачиваем биты и прибавляем единицу)."
+          },
+          {
+            q: "Как процессор понимает, что в модифицированном коде (с двумя знаковыми битами S1 и S0) произошло переполнение?",
+            opts: ["Оба бита стали нулями (00)", "Оба бита стали единицами (11)", "Биты S1 и S0 стали разными (01 или 10)", "Младший бит стал 1"],
+            ans: 2,
+            exp: "Если знаковые биты S1 и S0 не совпадают (01 или 10), значит результат вылез за пределы разрядной сетки (OF = S1 ⊕ S0 = 1)."
+          }
+        ]
+      },
+      {
+        id: 6,
+        badge: "ТЕМА 6",
+        shortTitle: "Сложение и вычитание в процессоре (Сумматоры и BCD)",
+        title: "Сложение и вычитание в процессоре (Сумматоры и BCD)",
+        difficulty: "Продвинутый • Внутри АЛУ",
+        tag: "ADDER_&_BCD_PLUS6",
+        accent: "#eab308",
+        abstract: "Как горстка транзисторов складывает числа: полусумматор (HA) и полный сумматор (FA). Почему в процессоре нет отдельной схемы для вычитания, куда девается лишний перенос в ДК и ЗК, и зачем при сложении BCD-цифр прибавлять шестёрку (+0110).",
+        analogy: "Сложение в столбик на бумаге: когда 7 + 8 = 15, ты пишешь 5, а 1 запоминаешь «в уме» для следующего столбца. Полный сумматор (FA) делает то же самое с тремя битами: двумя текущими и тем, что пришло «из ума» с прошлого разряда. А вычитание A - B процессор делает хитро: переворачивает B в дополнительный код и просто складывает!",
+        formulas: [
+          "Полусумматор (2 бита): Сумма S = A ⊕ B;  Перенос C = A · B",
+          "Полный сумматор (3 бита): S = A ⊕ B ⊕ Cin;  Cout = AB ∨ Cin(A⊕B)",
+          "В ДК: лишний перенос слева просто ВЫБРАСЫВАЕТСЯ",
+          "В ЗК: лишний перенос слева ПЕРЕБЕГАЕТ в хвост (+1 в младший бит)",
+          "В BCD: если тетрада > 9 или был перенос ⇒ прибавь +0110₂ (+6)"
+        ],
+        theses: [
+          "<strong>Полусумматор (HA) и Полный сумматор (FA):</strong> <em>полусумматор</em> умеет сложить только 2 бита (годится для самого правого столбца). <em>Полный сумматор</em> складывает 3 бита: <code>A</code>, <code>B</code> и перенос <code>Cin</code> с предыдущего разряда. Соединив 64 таких блока цепочкой, получаем 64-битный сумматор процессора.",
+          "<strong>Фокус с вычитанием в АЛУ:</strong> чтобы не строить отдельную схему вычитателя, на вход <code>B</code> ставят вентили <code>XOR</code>. При сложении они пропускают <code>B</code> как есть. При вычитании подаётся сигнал <code>SUB = 1</code>: вентили <code>XOR</code> переворачивают все биты <code>B</code>, а в самый правый перенос подаётся <code>1</code> — получается <code>A + (~B + 1) = A - B</code>!",
+          "<strong>Разница между ДК и ЗК при переносе:</strong> если при сложении в <strong>ДК</strong> из самого левого разряда выскочила лишняя единица переноса — мы её <strong>просто выбрасываем</strong>. А если в <strong>ЗК</strong> — эта единица совершает <strong>циклический перенос</strong> и прибавляется в самый правый младший бит!",
+          "<strong>Магия поправки +6 (+0110) в BCD:</strong> в 4 битах помещаются числа от 0 до 15 (16 штук), а десятичных цифр только 10 (0..9). Если при сложении двух BCD-цифр получилось больше 9 (или возник перенос в следующую тетраду), мы попали в «запрещённую зону» из 6 лишних комбинаций. Прибавив <strong><code>+0110₂ (+6)</code></strong>, мы перепрыгиваем эти 6 комбинаций и получаем правильную десятичную цифру!"
+        ],
+        examples: [
+          {
+            title: "Пример 1: Вычитаем 35 - 18 = 17 через сложение в 8-битном ДК",
+            steps: [
+              "35 = 0010 0011₂. Число -18 в ДК = 1110 1110₂.",
+              "Складываем: 0010 0011 + 1110 1110 = (1) 0001 0001₂.",
+              "Единицу в скобках (вылетела за 8 бит) выбрасываем → остаётся 0001 0001₂ = +17₁₀!"
+            ]
+          },
+          {
+            title: "Пример 2: Складываем 9 + 6 = 15 в BCD-тетрадах",
+            steps: [
+              "9 (1001₂) + 6 (0110₂) = 1111₂ (это 15 — больше 9, псевдотетрада!).",
+              "Применяем правило поправки: прибавляем +0110₂ (+6).",
+              "1111₂ + 0110₂ = 1 (перенос в десятки) и 0101₂ (цифра 5 единиц). Итого: 15!"
+            ]
+          }
+        ],
+        itApps: [
+          { role: "Разработка ПО", desc: "Понимание, как работают ассемблерные команды ADD (сложить) и ADC (сложить с учётом флага переноса CF) для работы с огромными числами." },
+          { role: "Кибербезопасность", desc: "Анализ энергопотребления чипа (Power Analysis): когда в сумматоре срабатывает цепочка переносов, процессор потребляет чуть больше тока." },
+          { role: "Сис. администрирование", desc: "Почему частота процессоров уперлась в потолок ~5 ГГц: сигнал переноса должен успеть пробежать через все 64 разряда сумматора за один такт." },
+          { role: "Графика и Web", desc: "Ускорители SIMD складывают сразу 16 или 32 байта цвета за один такт с помощью параллельных сумматоров." }
+        ],
+        posterSvg: `
+          <svg viewBox="0 0 200 300" class="w-full h-full">
+            <rect width="200" height="300" fill="#18150c"/>
+            <text x="100" y="38" fill="#f5c518" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">СУММАТОР И BCD +6</text>
+            <rect x="42" y="60" width="116" height="75" rx="10" fill="#1b1d22" stroke="#f5c518" stroke-width="2"/>
+            <text x="100" y="92" fill="#fff" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">FULL ADDER</text>
+            <text x="100" y="110" fill="#9ca3af" font-family="monospace" font-size="8" text-anchor="middle">A + B + Cin → S, Cout</text>
+            <rect x="22" y="155" width="156" height="44" rx="6" fill="#1b1d22" stroke="#4ade80"/>
+            <text x="100" y="174" fill="#4ade80" font-family="monospace" font-size="8.5" text-anchor="middle">BCD сумма &gt; 9:</text>
+            <text x="100" y="190" fill="#fff" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle">Прибавь +0110₂ (+6)</text>
+          </svg>
+        `,
+        heroSvg: `
+          <svg viewBox="0 0 420 260" class="w-full h-full">
+            <text x="16" y="24" fill="#f5c518" font-family="monospace" font-size="11" font-weight="bold">КАК ПРОЦЕССОР СКЛАДЫВАЕТ И ВЫЧИТАЕТ (FA И BCD +6)</text>
+            <rect x="20" y="45" width="175" height="115" rx="10" fill="#161920" stroke="#f5c518" stroke-width="1.5"/>
+            <text x="107" y="70" fill="#f5c518" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">Полный сумматор (FA)</text>
+            <text x="32" y="94" fill="#e5e7eb" font-family="monospace" font-size="9.5">Складывает 3 бита: A, B, Cin</text>
+            <text x="32" y="115" fill="#4ade80" font-family="monospace" font-size="9.5">Сумма: S = A ⊕ B ⊕ Cin</text>
+            <text x="32" y="135" fill="#38bdf8" font-family="monospace" font-size="9.5">В ум: Cout = AB ∨ Cin(A⊕B)</text>
+
+            <rect x="210" y="45" width="194" height="115" rx="10" fill="#1b1d22" stroke="#38bdf8"/>
+            <text x="222" y="68" fill="#38bdf8" font-family="monospace" font-size="10" font-weight="bold">Куда девать лишний перенос?</text>
+            <text x="222" y="92" fill="#fff" font-family="monospace" font-size="9.5">• В ДК: просто выбросить</text>
+            <text x="222" y="114" fill="#fff" font-family="monospace" font-size="9.5">• В ЗК: +1 в правый край</text>
+            <text x="222" y="134" fill="#9ca3af" font-family="monospace" font-size="8.5">(циклический перенос)</text>
+
+            <rect x="20" y="172" width="384" height="72" rx="8" fill="#1b1d22" stroke="#4ade80"/>
+            <text x="32" y="193" fill="#4ade80" font-family="monospace" font-size="10" font-weight="bold">Сложение десятичных тетрад BCD:</text>
+            <text x="32" y="213" fill="#e5e7eb" font-family="monospace" font-size="9.5">Если сумма в тетраде &gt; 9 (1010..1111) или выскочил перенос:</text>
+            <text x="32" y="231" fill="#f5c518" font-family="monospace" font-size="10" font-weight="bold">Прибавляем +0110₂ (+6), чтобы перепрыгнуть 6 запрещённых кодов!</text>
+          </svg>
+        `,
+        interactiveHtml: `
+          <div class="overflow-x-auto font-mono text-xs">
+            <div class="text-gray-300 font-sans font-semibold mb-2">Как работает 1 разряд сумматора (FA) на всех комбинациях:</div>
+            <table class="w-full text-center border-collapse">
+              <thead>
+                <tr class="border-b border-cinema-border text-cinema-gold">
+                  <th class="py-1.5">A</th><th>B</th><th>В уме (Cin)</th><th class="text-emerald-400">Пишем (S)</th><th class="text-sky-400">В уме дальше (Cout)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-cinema-border/40 text-gray-200">
+                ${[
+                  [0,0,0,0,0],[0,0,1,1,0],[0,1,0,1,0],[0,1,1,0,1],
+                  [1,0,0,1,0],[1,0,1,0,1],[1,1,0,0,1],[1,1,1,1,1]
+                ].map(r => `<tr><td class="py-1">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="text-emerald-400 font-bold">${r[3]}</td><td class="text-sky-400 font-bold">${r[4]}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        `,
+        quiz: [
+          {
+            q: "Что процессор делает с лишним переносом из старшего знакового бита при сложении в Дополнительном коде (ДК)?",
+            opts: ["Прибавляет его в младший бит", "Просто выбрасывает", "Выдаёт синий экран смерти", "Делит результат на 2"],
+            ans: 1,
+            exp: "В дополнительном коде выходной перенос из старшего разряда просто отбрасывается (а вот в обратном коде ЗК — прибавляется в младший бит)."
+          },
+          {
+            q: "Зачем при сложении BCD-тетрад иногда нужно прибавить поправку +0110₂ (+6)?",
+            opts: ["Чтобы перепрыгнуть 6 запрещённых комбинаций (10..15)", "Чтобы сделать число отрицательным", "Чтобы перевести число в HEX", "Для умножения на 6"],
+            ans: 0,
+            exp: "В 4 битах 16 значений, а цифр только 10. Поправка +6 пропускает 6 неиспользуемых псевдотетрад 1010..1111."
+          },
+          {
+            q: "Сколько входных бит складывает полный одноразрядный сумматор (FA)?",
+            opts: ["1 бит", "2 бита", "3 бита (A, B и перенос Cin с прошлого разряда)", "4 бита"],
+            ans: 2,
+            exp: "Полный сумматор складывает два текущих бита (A и B) плюс перенос Cin из предыдущего разряда."
+          }
+        ]
+      },
+      {
+        id: 7,
+        badge: "ТЕМА 7",
+        shortTitle: "Дробные числа в памяти: стандарт IEEE 754",
+        title: "Дробные числа в памяти: стандарт IEEE 754",
+        difficulty: "Продвинутый • Как устроен float",
+        tag: "IEEE_754_FLOAT",
+        accent: "#ec4899",
+        abstract: "Почему фиксированная запятая не годится для науки и игр, и как стандарт IEEE 754 упаковывает огромные и крошечные числа в 32 бита (FP32): знак S, смещённый порядок E (+127) и мантисса F со «скрытой» единицей. Почему 0.1 + 0.2 != 0.3 и при чём тут нейросети.",
+        analogy: "В школе мы пишем массу Земли не как 5970000000000000000000000 кг, а компактно: 5.97 × 10²⁴. Стандарт IEEE 754 делает то же самое в двоичной системе! Он двигает запятую так, чтобы перед ней всегда стояла ровно одна единица (1,F × 2^P). А раз перед запятой ВСЕГДА стоит 1, её даже не записывают в память — экономят место!",
+        formulas: [
+          "Формула: (-1)^S × (1 + F) × 2^(E - 127)",
+          "FP32 (float): 1 бит знак S | 8 бит порядок E | 23 бита мантисса F",
+          "Смещение порядка (Bias): для FP32 это +127 (для FP64 это +1023)",
+          "E = 0 ⇒ ноль (±0) | E = 255, F = 0 ⇒ ±∞ | E = 255, F ≠ 0 ⇒ NaN"
+        ],
+        theses: [
+          "<strong>Фиксированная vs Плавающая запятая:</strong> при <em>фиксированной</em> запятой (например, 2 знака после точки) шаг всегда одинаковый — удобно для денег, но нельзя записать ни размер атома, ни расстояние до галактики. <em>Плавающая запятая (IEEE 754)</em> умеет сдвигать точку куда угодно.",
+          "<strong>Три отсека 32-битного числа FP32:</strong> 1) <strong>Знак S</strong> (1 бит: 0 — плюс, 1 — минус); 2) <strong>Порядок E</strong> (8 бит: к реальному сдвигу запятой <code>P</code> прибавляют <code>127</code>, чтобы не хранить знак степени); 3) <strong>Мантисса F</strong> (23 бита дробного хвоста после единицы).",
+          "<strong>Скрытый бит (Hidden Bit):</strong> после сдвига запятой любое двоичное число начинается с <code>1,...</code>. Раз эта первая единица есть всегда, её не хранят в 23 битах мантиссы — так получают 24 бита точности по цене 23!",
+          "<strong>Специальные коды (E = 0 и E = 255):</strong> если все биты порядка нули (<code>E=0, F=0</code>) — это <code>±0</code>; если <code>E=0, F≠0</code> — сверхмалые <em>денормализованные</em> числа у самого нуля. Если все биты порядка единицы (<code>E=255</code>): при <code>F=0</code> это <strong>бесконечность <code>±∞</code></strong> (выходит при делении <code>1.0 / 0.0</code>), а при <code>F≠0</code> — ошибка <strong><code>NaN</code></strong> (Not a Number, например <code>0.0 / 0.0</code>).",
+          "<strong>Ловушки float и нейросети:</strong> 1) <strong>Эффект поглощения</strong>: если к миллиону прибавить копейку, запятые выравниваются и копейка просто отбросится. 2) <strong>Z-fighting</strong>: в 3D-играх вдалеке точность float падает и две близкие стены начинают мерцать. 3) <strong>Квантование ИИ</strong>: нейросети сжимают веса из тяжелого FP32 в лёгкие <strong>FP16 / BF16 / INT8</strong>, чтобы модели работали в 4 раза быстрее."
+        ],
+        examples: [
+          {
+            title: "Разбор из лекции: упаковываем -85.625 в 32 бита IEEE 754 (FP32)",
+            steps: [
+              "1. Число с минусом → Знак S = 1.",
+              "2. Переводим в двоичную: 85 = 1010101₂, а 0.625 = .101₂. Получаем 1010101.101₂.",
+              "3. Двигаем запятую влево на 6 шагов: 1.010101101 × 2⁶ (степень P = 6).",
+              "4. Считаем порядок E = P + 127 = 6 + 127 = 133 = 10000101₂.",
+              "5. Берём хвост после первой единицы (23 бита): 01010110100000000000000.",
+              "6. Склеиваем S | E | F → 1 10000101 01010110100000000000000 = 0xC2AB4000."
+            ]
+          }
+        ],
+        itApps: [
+          { role: "Разработка ПО", desc: "Никогда не сравнивай дробные числа через == (0.1 + 0.2 == 0.3 вернёт false!). Всегда проверяй разницу: Math.abs(a - b) < 0.0001." },
+          { role: "Графика и Web", desc: "Координаты вершин и камеры в 3D-играх (Unity, Unreal, WebGL) хранятся в FP32." },
+          { role: "Сис. администрирование", desc: "Запуск больших языковых моделей (LLM) на видеокартах: переход с FP32 на квантованный INT8 уменьшает расход видеопамяти в 4 раза." },
+          { role: "Кибербезопасность", desc: "Неожиданное появление NaN в расчётах может сломать логику проверки прав или цены товара в интернет-магазине." }
+        ],
+        posterSvg: `
+          <svg viewBox="0 0 200 300" class="w-full h-full">
+            <rect width="200" height="300" fill="#1b0d17"/>
+            <text x="100" y="38" fill="#f472b6" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">IEEE 754 • FLOAT</text>
+            <g transform="translate(16,58)" font-family="monospace" font-size="8.5" text-anchor="middle">
+              <rect x="0" y="0" width="24" height="32" rx="4" fill="#ef4444"/><text x="12" y="20" fill="#fff" font-weight="bold">S</text>
+              <rect x="28" y="0" width="54" height="32" rx="4" fill="#22c55e"/><text x="55" y="20" fill="#000" font-weight="bold">E (8)</text>
+              <rect x="86" y="0" width="82" height="32" rx="4" fill="#38bdf8"/><text x="127" y="20" fill="#000" font-weight="bold">F (23)</text>
+            </g>
+            <text x="100" y="114" fill="#f5c518" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle">-85.625 = 0xC2AB4000</text>
+            <text x="100" y="135" fill="#9ca3af" font-family="monospace" font-size="8" text-anchor="middle">Сдвиг запятой: 1.F × 2^P</text>
+            <text x="100" y="155" fill="#f472b6" font-family="monospace" font-size="8" text-anchor="middle">Bias = 127 • ±∞ • NaN</text>
+          </svg>
+        `,
+        heroSvg: `
+          <svg viewBox="0 0 420 260" class="w-full h-full">
+            <text x="16" y="24" fill="#f472b6" font-family="monospace" font-size="11" font-weight="bold">КАК ДРОБЬ -85.625 УПАКОВАНА В 32 БИТА (FP32)</text>
+            <g transform="translate(16,40)" font-family="monospace" text-anchor="middle">
+              <rect x="0" y="0" width="38" height="48" rx="6" fill="#ef4444" fill-opacity="0.25" stroke="#ef4444"/>
+              <text x="19" y="18" fill="#fca5a5" font-size="9">S (1)</text>
+              <text x="19" y="38" fill="#fff" font-size="13" font-weight="bold">1</text>
+
+              <rect x="44" y="0" width="122" height="48" rx="6" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e"/>
+              <text x="105" y="18" fill="#86efac" font-size="9">Порядок E (6 + 127)</text>
+              <text x="105" y="38" fill="#fff" font-size="12" font-weight="bold">10000101 (133)</text>
+
+              <rect x="172" y="0" width="216" height="48" rx="6" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8"/>
+              <text x="280" y="18" fill="#7dd3fc" font-size="9">Хвост мантиссы F (23 бита)</text>
+              <text x="280" y="38" fill="#fff" font-size="11" font-weight="bold">01010110100000000000000</text>
+            </g>
+
+            <g transform="translate(16,104)" font-family="monospace" font-size="9.5">
+              <rect x="0" y="0" width="388" height="138" rx="8" fill="#161920" stroke="#2a2d35"/>
+              <text x="12" y="20" fill="#f5c518" font-weight="bold">Порядок E        Мантисса F      Что это означает</text>
+              <text x="12" y="42" fill="#e5e7eb">00000000 (0)     все нули        Обычный ноль (±0)</text>
+              <text x="12" y="62" fill="#7dd3fc">00000000 (0)     не ноль         Сверхмалые числа у нуля</text>
+              <text x="12" y="82" fill="#86efac">1 .. 254         любая           Обычные дроби: 1.F × 2^(E-127)</text>
+              <text x="12" y="102" fill="#fca5a5">11111111 (255)   все нули        Бесконечность (±∞, деление на 0)</text>
+              <text x="12" y="122" fill="#f472b6">11111111 (255)   не ноль         NaN (ошибка вычислений: 0 / 0)</text>
+            </g>
+          </svg>
+        `,
+        interactiveHtml: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-cinema-card border border-cinema-border font-mono">
+              <div class="text-cinema-gold font-bold mb-2">Размеры форматов:</div>
+              <div class="space-y-1.5 text-gray-300">
+                <div>• <strong>FP32 (float):</strong> 1 + 8 + 23 = 32 бита, сдвиг Bias = <span class="text-white">127</span></div>
+                <div>• <strong>FP64 (double):</strong> 1 + 11 + 52 = 64 бита, сдвиг Bias = <span class="text-white">1023</span></div>
+                <div>• <strong>FP16 / INT8:</strong> сжатые форматы для быстрых нейросетей</div>
+              </div>
+            </div>
+            <div class="p-4 rounded-xl bg-cinema-card border border-cinema-border">
+              <div class="text-rose-400 font-bold mb-1">Почему float иногда «врет»:</div>
+              <ul class="space-y-1 text-gray-300 list-disc list-inside">
+                <li><strong>Поглощение:</strong> <code>100000000 + 0.000001 = 100000000</code> (маленькое число тонет).</li>
+                <li><strong>Z-fighting:</strong> мерцание стен в 3D-играх вдалеке, когда точности не хватает.</li>
+              </ul>
+            </div>
+          </div>
+        `,
+        quiz: [
+          {
+            q: "Зачем к реальной степени двойки P прибавляют смещение Bias = 127 в формате FP32?",
+            opts: ["Чтобы порядок E всегда был положительным целым числом от 0 до 255", "Чтобы умножить число на 127", "Чтобы убрать знак числа", "Для перевода в систему BCD"],
+            ans: 0,
+            exp: "Смещение +127 позволяет хранить как отрицательные степени (малые дроби), так и положительные (большие числа) в виде обычного беззнакового байта."
+          },
+          {
+            q: "Почему первая единица нормализованного числа (1,F) не записывается в память?",
+            opts: ["Она всегда равна 1, поэтому её держат «в уме» (Hidden Bit) и экономят 1 бит", "Она записывается в конец числа", "Она прибавляется к знаку", "Она равна нулю"],
+            ans: 0,
+            exp: "После сдвига запятой перед ней всегда стоит единица, поэтому её не нужно хранить физически."
+          },
+          {
+            q: "Что получится в стандарте IEEE 754, если разделить 0.0 на 0.0?",
+            opts: ["0", "Бесконечность", "NaN (Not a Number — не число)", "Число -1"],
+            ans: 2,
+            exp: "Неопределённости вроде 0/0 кодируются как NaN (все биты порядка E равны 1, а мантисса F не равна 0)."
+          }
+        ]
+      },
+      {
+        id: 8,
+        badge: "ТЕМА 8",
+        shortTitle: "Как процессор умножает и делит",
+        title: "Как процессор умножает и делит",
+        difficulty: "Продвинутый • Скорость тактов и хакинг",
+        tag: "MUL_FAST_vs_DIV_SLOW",
+        accent: "#ef4444",
+        abstract: "Почему умножение в процессоре пролетает за 1–3 такта, а деление тянется целых 10–40 тактов. Как устроен матричный умножитель и дерево Уоллеса, чем деление «с восстановлением» хуже деления «без восстановления» и как хакеры воруют ключи по времени вычислений (Timing Attacks).",
+        analogy: "Умножение в столбик можно распараллелить: 10 человек одновременно перемножают свои пары цифр, а потом быстро складывают всё в пирамиде (дерево Уоллеса). А вот деление уголком нельзя распараллелить: пока ты не вычел делитель и не узнал остаток на первом шаге, ты понятия не имеешь, какая цифра будет на втором шаге! Поэтому деление — самый медленный процесс в АЛУ.",
+        formulas: [
+          "Умножение (MUL): 1–3 такта  vs  Деление (DIV): 10–40 тактов",
+          "Матричный умножитель: n² элементов И (AND) + дерево Уоллеса",
+          "Деление с восстановлением: если R < 0 ⇒ ставим 0 и возвращаем R = R + Y",
+          "Деление без восстановления: если R < 0 ⇒ ставим 0 и сразу R = 2R + Y"
+        ],
+        theses: [
+          "<strong>Почему умножение быстрое (1–3 такта):</strong> в двоичной системе умножение бита на бит — это обычный логический вентиль <strong>И (AND)</strong> (1×1=1, иначе 0). Матрица из <code>n²</code> таких элементов за 1 такт находит все произведения, а <strong>дерево сумматоров Уоллеса</strong> сжимает их в ответ пирамидой.",
+          "<strong>Почему деление медленное (10–40 тактов):</strong> деление происходит шаг за шагом со сдвигом влево, и каждый следующий шаг ждёт результата предыдущего.",
+          "<strong>Деление с восстановлением остатка:</strong> мы вычитаем делитель <code>R = R - Y</code>. Если ушли в минус (<code>R < 0</code>), значит делитель не влез: пишем в ответ <code>0</code> и тратим лишний такт, чтобы прибавить делитель обратно (<code>R = R + Y</code>).",
+          "<strong>Деление без восстановления (быстрее!):</strong> если мы ушли в минус (<code>R < 0</code>), мы НЕ возвращаем делитель обратно! Просто пишем в ответ <code>0</code>, сдвигаем остаток влево и на следующем шаге вместо вычитания сразу прибавляем делитель: <code>R = 2R + Y</code>. Это экономит кучу тактов.",
+          "<strong>Опасность тайминг-атак (Timing Side-Channel):</strong> если процессор делит или умножает числа с нулями быстрее, чем с единицами, злоумышленник может с точностью до наносекунд замерить время ответа сервера и по этим микропаузам угадать секретный ключ шифрования!"
+        ],
+        examples: [
+          {
+            title: "Пример 1: Прямое умножение в HEX (0x2B × 0x5)",
+            steps: [
+              "Умножаем младшую цифру B₁₆ (это 11) на 5 = 55₁₀.",
+              "Сколько раз 16 помещается в 55? 3 раза (3 × 16 = 48), и остаётся 7. Пишем 7, а 3 держим в уме.",
+              "Умножаем старшую цифру 2 на 5 = 10, плюс 3 из ума = 13₁₀ = D₁₆.",
+              "Ответ: 0xD7 (проверка: 43 × 5 = 215 = 13×16 + 7)."
+            ]
+          },
+          {
+            title: "Пример 2: Логика деления без восстановления остатка",
+            steps: [
+              "Шаг А: если текущий остаток R ≥ 0 → пишем в ответ 1 и считаем R = 2R - Y.",
+              "Шаг Б: если текущий остаток R < 0 → пишем в ответ 0 и считаем R = 2R + Y.",
+              "В самом конце, если последний остаток остался отрицательным, делаем одну поправку: R = R + Y."
+            ]
+          }
+        ],
+        itApps: [
+          { role: "Разработка ПО", desc: "Компиляторы избегают деления: вместо x / 8 они ставят сдвиг x >> 3, а деление на константу заменяют быстрым умножением." },
+          { role: "Кибербезопасность", desc: "В криптографии (TLS, OpenSSL) запрещены инструкции с плавающим временем выполнения — используются алгоритмы constant-time, чтобы закрыть тайминг-атаки." },
+          { role: "Графика и Web", desc: "В видеокартах стоят тысячи аппаратных умножителей (FMA — умножение + сложение за 1 такт) для расчёта освещения и 3D-матриц." },
+          { role: "Сис. администрирование", desc: "Оптимизация кода в высоконагруженных сервисах: замена операции остатка от деления (%) в горячих циклах ускоряет работу сервера." }
+        ],
+        posterSvg: `
+          <svg viewBox="0 0 200 300" class="w-full h-full">
+            <rect width="200" height="300" fill="#1c0d0d"/>
+            <text x="100" y="38" fill="#f87171" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">MUL vs DIV • CPU</text>
+            <g transform="translate(20,58)" font-family="monospace" font-size="8.5">
+              <rect x="0" y="0" width="160" height="34" rx="6" fill="#1b1d22" stroke="#4ade80"/>
+              <text x="10" y="15" fill="#4ade80" font-weight="bold">Умножение (MUL):</text>
+              <text x="10" y="28" fill="#fff">1 – 3 такта (пирамида)</text>
+
+              <rect x="0" y="44" width="160" height="34" rx="6" fill="#1b1d22" stroke="#f87171"/>
+              <text x="10" y="59" fill="#f87171" font-weight="bold">Деление (DIV):</text>
+              <text x="10" y="72" fill="#fff">10 – 40 тактов (шагами)</text>
+
+              <rect x="0" y="88" width="160" height="44" rx="6" fill="#1b1d22" stroke="#f5c518"/>
+              <text x="10" y="104" fill="#f5c518">Timing-атака:</text>
+              <text x="10" y="117" fill="#9ca3af">Взлом ключа по</text>
+              <text x="10" y="128" fill="#9ca3af">задержке ответа CPU</text>
+            </g>
+          </svg>
+        `,
+        heroSvg: `
+          <svg viewBox="0 0 420 260" class="w-full h-full">
+            <text x="16" y="24" fill="#f87171" font-family="monospace" font-size="11" font-weight="bold">ПОЧЕМУ УМНОЖЕНИЕ БЫСТРЕЕ ДЕЛЕНИЯ В 10 РАЗ</text>
+            <rect x="16" y="38" width="388" height="62" rx="8" fill="#161920" stroke="#2a2d35"/>
+            <text x="28" y="58" fill="#4ade80" font-family="monospace" font-size="10" font-weight="bold">Умножение (MUL): 1–3 такта (все биты перемножаются сразу)</text>
+            <rect x="28" y="68" width="42" height="16" rx="4" fill="#22c55e"/>
+            <text x="28" y="94" fill="#f87171" font-family="monospace" font-size="10" font-weight="bold">Деление (DIV): 10–40 тактов (каждый шаг ждёт предыдущий)</text>
+            <rect x="28" y="100" width="340" height="10" rx="4" fill="#ef4444" fill-opacity="0.7"/>
+
+            <g transform="translate(16,124)" font-family="monospace" font-size="9.5">
+              <rect x="0" y="0" width="188" height="118" rx="8" fill="#1b1d22" stroke="#38bdf8"/>
+              <text x="12" y="20" fill="#38bdf8" font-weight="bold">С восстановлением</text>
+              <text x="12" y="42" fill="#e5e7eb">1. Вычитаем: R = R - Y</text>
+              <text x="12" y="62" fill="#e5e7eb">2. Если R &lt; 0:</text>
+              <text x="12" y="80" fill="#fca5a5">   Пишем 0, возвращаем +Y</text>
+              <text x="12" y="100" fill="#86efac">3. Иначе пишем 1</text>
+
+              <rect x="200" y="0" width="188" height="118" rx="8" fill="#1b1d22" stroke="#f5c518"/>
+              <text x="212" y="20" fill="#f5c518" font-weight="bold">Без восстановления</text>
+              <text x="212" y="42" fill="#86efac">Если R ≥ 0:</text>
+              <text x="212" y="60" fill="#fff">  Пишем 1; R = 2R - Y</text>
+              <text x="212" y="82" fill="#fca5a5">Если R &lt; 0:</text>
+              <text x="212" y="100" fill="#fff">  Пишем 0; R = 2R + Y</text>
+            </g>
+          </svg>
+        `,
+        interactiveHtml: `
+          <div class="p-4 rounded-xl bg-cinema-card border border-cinema-border font-mono text-xs space-y-2">
+            <div class="text-cinema-gold font-bold">Как устроен быстрый матричный умножитель:</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+              <div class="p-3 rounded-lg bg-[#0e1014] border border-sky-500/40">
+                <div class="text-sky-400 font-bold">1. Сетка вентилей И</div>
+                <div class="text-gray-400 mt-1">n² элементов AND за 1 такт находят все битовые произведения</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[#0e1014] border border-emerald-500/40">
+                <div class="text-emerald-400 font-bold">2. Дерево Уоллеса</div>
+                <div class="text-gray-400 mt-1">Пирамида сумматоров складывает ряды параллельно без ожидания</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[#0e1014] border border-amber-500/40">
+                <div class="text-amber-400 font-bold">3. Финальный сумматор</div>
+                <div class="text-gray-400 mt-1">Склеивает два последних ряда в готовое произведение</div>
+              </div>
+            </div>
+          </div>
+        `,
+        quiz: [
+          {
+            q: "Почему процессор умножает числа за 1–3 такта, а делит за 10–40 тактов?",
+            opts: ["При умножении все частичные произведения считаются параллельно, а при делении каждый шаг ждёт предыдущий", "Умножение работает без электричества", "Деление выполняется только на жёстком диске", "Умножение не использует сумматоры"],
+            ans: 0,
+            exp: "Умножение распараллеливается через матрицу элементов И и дерево Уоллеса, а деление — последовательный процесс со сдвигами."
+          },
+          {
+            q: "В чём преимущество деления БЕЗ восстановления остатка?",
+            opts: ["Оно не требует деления на ноль", "Если остаток ушёл в минус, мы не тратим такт на возврат делителя, а сразу делаем R = 2R + Y", "Оно работает только с дробными числами", "Оно всегда даёт остаток 0"],
+            ans: 1,
+            exp: "Отказ от шага возврата делителя экономит такты процессора на каждом отрицательном остатке."
+          },
+          {
+            q: "Что такое тайминг-атака (Timing Side-Channel Attack)?",
+            opts: ["Перевод часов на сервере", "Взлом секретных ключей по микроразнице во времени выполнения операций над разными данными", "Отключение кулера процессора", "Переполнение оперативной памяти"],
+            ans: 1,
+            exp: "Если время выполнения операции зависит от нулей и единиц секретного ключа, замер времени ответа позволяет восстановить ключ."
+          }
+        ]
+      },
+      {
+        id: 9,
+        badge: "ТЕМА 10",
+        shortTitle: "Логические вентили NAND, NOR, XOR и базисы",
+        title: "Логические вентили NAND, NOR, XOR и базисы",
+        difficulty: "Финал • Конструктор процессора и Multisim",
+        tag: "NAND_LEGO_&_MULTISIM",
+        accent: "#14b8a6",
+        abstract: "Все 4 функции 1 переменной и 16 функций 2 переменных. Импликация как обещание, XOR как проверка на «разность» или нечётность, и почему весь огромный процессор можно спаять из одного-единственного типа деталей — элементов NAND (Штрих Шеффера) или NOR (Стрелка Пирса).",
+        analogy: "Вентили NAND (И-НЕ) и NOR (ИЛИ-НЕ) — это как универсальные кубики LEGO! Из одного только типа деталей NAND можно собрать и инвертор (НЕ), и вентиль И, и вентиль ИЛИ, и сумматор, и целую оперативную память! Именно поэтому на заводах печатают миллиарды одинаковых транзисторных ячеек NAND — это дешевле и проще всего.",
+        formulas: [
+          "Сколько всего функций: N = 2^(2ⁿ) (для 1 перем. → 4; для 2 перем. → 16)",
+          "Импликация (x1 → x2): ложь (0) ТОЛЬКО когда 1 → 0 (обещание нарушено)",
+          "XOR (x1 ⊕ x2): 1, когда входы РАЗНЫЕ (или нечётное число единиц)",
+          "XNOR (x1 ↔ x2): 1, когда входы ОДИНАКОВЫЕ (детектор равенства)",
+          "Законы де Моргана: ¬(A ∧ B) = ¬A ∨ ¬B;  ¬(A ∨ B) = ¬A ∧ ¬B"
+        ],
+        theses: [
+          "<strong>Сколько бывает логических функций:</strong> для 1 переключателя можно придумать всего <code>4</code> функции (всегда 0, повторитель, инвертор НЕ, всегда 1). Для 2 переключателей — ровно <code>16</code> функций.",
+          "<strong>Импликация (x1 → x2 = ¬x1 ∨ x2) как обещание:</strong> представь правило «Если пойдёт дождь (x1=1), я возьму зонт (x2=1)». Обещание нарушено (результат <code>0</code>) только в одном случае: дождь пошёл (<code>1</code>), а зонт не взят (<code>0</code>). Во всех остальных случаях (<code>0→0</code>, <code>0→1</code>, <code>1→1</code>) обещание не нарушено (результат <code>1</code>)!",
+          "<strong>XOR и XNOR:</strong> <strong>XOR (⊕)</strong> выдаёт <code>1</code>, когда сигналы <em>разные</em> (или когда на входе нечётное число единиц — так проверяют ошибки в памяти). <strong>XNOR (↔)</strong> выдаёт <code>1</code>, когда сигналы <em>одинаковые</em> (идеальный компаратор для сравнения паролей и чисел).",
+          "<strong>Универсальные кирпичики NAND и NOR:</strong> <strong>Штрих Шеффера (NAND)</strong> — это «И, а потом НЕ». <strong>Стрелка Пирса (NOR)</strong> — это «ИЛИ, а потом НЕ». Из каждого из них в одиночку можно собрать любую схему! Осторожно: они <strong>неассоциативны</strong> — скобки переставлять нельзя: <code>(x | y) | z ≠ x | (y | z)</code>.",
+          "<strong>Критерий Поста и стенд NI Multisim 14:</strong> набор деталей называется <em>функционально полным базисом</em>, если из него можно собрать любую функцию. По теореме Поста для этого детали не должны застревать ни в одном из 5 «болот» (замкнутых классов: <code>T₀</code> — вечно дают 0 на нулях, <code>T₁</code> — вечно 1 на единицах, <code>S</code> — самодвойственные, <code>M</code> — монотонные, <code>L</code> — линейные). В лаборатории <strong>NI Multisim 14</strong> это проверяют на микросхеме <strong>К155ЛА3</strong> (четыре элемента 2И-НЕ), подавая сигналы с генератора слов (Word Generator) на логический анализатор."
+        ],
+        examples: [
+          {
+            title: "Пример 1: Собираем вентиль НЕ (инвертор) из кирпичика NAND",
+            steps: [
+              "Соединяем оба входа вентиля NAND вместе и подаём туда сигнал X.",
+              "Если X = 0: NAND вычисляет ¬(0 ∧ 0) = ¬0 = 1.",
+              "Если X = 1: NAND вычисляет ¬(1 ∧ 1) = ¬1 = 0. Инвертор готов!"
+            ]
+          },
+          {
+            title: "Пример 2: Собираем XOR из 4 деталей NAND (схема для NI Multisim 14)",
+            steps: [
+              "1) G1 = x1 NAND x2",
+              "2) G2 = x1 NAND G1;   G3 = x2 NAND G1",
+              "3) Выход Y = G2 NAND G3 = x1 ⊕ x2 (ровно один корпус микросхемы 7400 / К155ЛА3!)."
+            ]
+          }
+        ],
+        itApps: [
+          { role: "Разработка ПО", desc: "Законы де Моргана помогают упрощать запутанные условия в коде: !(isAdmin || isModerator) превращается в !isAdmin && !isModerator." },
+          { role: "Кибербезопасность", desc: "Операция XOR — сердце шифрования: если зашифровать файл ключом (Data ^ Key), то повторный XOR тем же ключом вернёт исходный файл!" },
+          { role: "Сис. администрирование", desc: "Проверка схем в симуляторе NI Multisim 14 и работа RAID-массивов дисков (RAID 5 восстанавливает потерянный диск с помощью XOR)." },
+          { role: "Графика и Web", desc: "Режим наложения XOR в графических редакторах и инвертирование цвета курсора поверх любой картинки." }
+        ],
+        posterSvg: `
+          <svg viewBox="0 0 200 300" class="w-full h-full">
+            <rect width="200" height="300" fill="#0b1a19"/>
+            <text x="100" y="38" fill="#2dd4bf" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">NAND • NOR • XOR</text>
+            <g transform="translate(45,60)">
+              <path d="M 10 10 L 55 10 A 30 30 0 0 1 55 70 L 10 70 Z" fill="#1b1d22" stroke="#2dd4bf" stroke-width="2.5"/>
+              <circle cx="91" cy="40" r="6" fill="#0b1918" stroke="#f5c518" stroke-width="2.5"/>
+              <line x1="0" y1="25" x2="10" y2="25" stroke="#fff" stroke-width="2"/>
+              <line x1="0" y1="55" x2="10" y2="55" stroke="#fff" stroke-width="2"/>
+              <line x1="97" y1="40" x2="115" y2="40" stroke="#f5c518" stroke-width="2"/>
+              <text x="45" y="44" fill="#2dd4bf" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">NAND</text>
+            </g>
+            <text x="100" y="158" fill="#f5c518" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">Универсальный LEGO</text>
+            <text x="100" y="178" fill="#9ca3af" font-family="monospace" font-size="8.5" text-anchor="middle">16 функций 2 переменных</text>
+            <text x="100" y="198" fill="#2dd4bf" font-family="monospace" font-size="8.5" text-anchor="middle">Стенд NI Multisim 14</text>
+          </svg>
+        `,
+        heroSvg: `
+          <svg viewBox="0 0 420 260" class="w-full h-full">
+            <text x="16" y="24" fill="#2dd4bf" font-family="monospace" font-size="11" font-weight="bold">КАК ИЗ 4 КИРПИЧИКОВ NAND СОБРАТЬ XOR (СХЕМА MULTISIM)</text>
+            <g transform="translate(16,42)" font-family="monospace" font-size="9">
+              <rect x="0" y="0" width="388" height="114" rx="8" fill="#161920" stroke="#2dd4bf"/>
+              <text x="12" y="18" fill="#2dd4bf" font-weight="bold">Схема лабораторного стенда NI Multisim 14 (К155ЛА3):</text>
+              <text x="14" y="45" fill="#fff">x1 ──┬──►[ G1 ]──┬──►[ G2 ]──┐</text>
+              <text x="14" y="65" fill="#f5c518">     │   (NAND)  │   (NAND)  ├──►[ G4 ]──► Y = x1 ⊕ x2</text>
+              <text x="14" y="85" fill="#fff">x2 ──┴───────────┴──►[ G3 ]──┘   (NAND)</text>
+              <text x="14" y="103" fill="#9ca3af" font-size="8.5">Всего 4 элемента И-НЕ дают полноценное сложение по модулю 2!</text>
+            </g>
+
+            <g transform="translate(16,168)" font-family="monospace" font-size="9" text-anchor="middle">
+              <rect x="0" y="0" width="90" height="72" rx="8" fill="#1b1d22" stroke="#f5c518"/><text x="45" y="24" fill="#f5c518" font-weight="bold">NAND (|)</text><text x="45" y="44" fill="#ccc" font-size="8">Штрих Шеффера</text><text x="45" y="58" fill="#4ade80" font-size="8">Полный базис</text>
+              <rect x="99" y="0" width="90" height="72" rx="8" fill="#1b1d22" stroke="#38bdf8"/><text x="144" y="24" fill="#38bdf8" font-weight="bold">NOR (↓)</text><text x="144" y="44" fill="#ccc" font-size="8">Стрелка Пирса</text><text x="144" y="58" fill="#4ade80" font-size="8">Полный базис</text>
+              <rect x="198" y="0" width="90" height="72" rx="8" fill="#1b1d22" stroke="#a855f7"/><text x="243" y="24" fill="#c084fc" font-weight="bold">XOR (⊕)</text><text x="243" y="44" fill="#ccc" font-size="8">1 если разные</text><text x="243" y="58" fill="#9ca3af" font-size="8">Нечётность</text>
+              <rect x="297" y="0" width="91" height="72" rx="8" fill="#1b1d22" stroke="#22c55e"/><text x="342" y="24" fill="#4ade80" font-weight="bold">XNOR (↔)</text><text x="342" y="44" fill="#ccc" font-size="8">1 если равны</text><text x="342" y="58" fill="#9ca3af" font-size="8">Сравнение</text>
+            </g>
+          </svg>
+        `,
+        interactiveHtml: `
+          <div class="overflow-x-auto font-mono text-xs">
+            <div class="text-gray-300 font-sans font-semibold mb-2">Шпаргалка главных функций 2 переменных:</div>
+            <table class="w-full text-center border-collapse">
+              <thead>
+                <tr class="border-b border-cinema-border text-cinema-gold">
+                  <th class="py-1.5">x1</th><th>x2</th>
+                  <th class="text-sky-400">AND (И)</th>
+                  <th class="text-sky-400">OR (ИЛИ)</th>
+                  <th class="text-amber-400">NAND (И-НЕ)</th>
+                  <th class="text-amber-400">NOR (ИЛИ-НЕ)</th>
+                  <th class="text-emerald-400">XOR (разные)</th>
+                  <th class="text-emerald-400">XNOR (равны)</th>
+                  <th class="text-purple-400">Импликация →</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-cinema-border/40 text-gray-200">
+                <tr><td class="py-1">0</td><td>0</td><td>0</td><td>0</td><td class="text-amber-300">1</td><td class="text-amber-300">1</td><td>0</td><td>1</td><td>1</td></tr>
+                <tr><td class="py-1">0</td><td>1</td><td>0</td><td>1</td><td class="text-amber-300">1</td><td class="text-amber-300">0</td><td class="text-emerald-300 font-bold">1</td><td>0</td><td>1</td></tr>
+                <tr><td class="py-1">1</td><td>0</td><td>0</td><td>1</td><td class="text-amber-300">1</td><td class="text-amber-300">0</td><td class="text-emerald-300 font-bold">1</td><td>0</td><td class="text-rose-400 font-bold">0 (нарушил!)</td></tr>
+                <tr><td class="py-1">1</td><td>1</td><td>1</td><td>1</td><td class="text-amber-300">0</td><td class="text-amber-300">0</td><td>0</td><td>1</td><td>1</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        quiz: [
+          {
+            q: "В каком единственном случае импликация x1 → x2 (обещание «если x1, то x2») равна 0 (Ложь)?",
+            opts: ["0 → 0", "0 → 1", "1 → 0 (условие выполнилось, а обещание нет)", "1 → 1"],
+            ans: 2,
+            exp: "Импликация x1 → x2 ложна только тогда, когда посылка x1 = 1, а следствие x2 = 0."
+          },
+          {
+            q: "Почему вентили NAND (Штрих Шеффера) и NOR (Стрелка Пирса) называют универсальными?",
+            opts: ["Они работают без электричества", "Из одного только типа таких вентилей можно собрать вообще любую логическую схему", "Они умеют делить числа с плавающей запятой", "Они ассоциативны"],
+            ans: 1,
+            exp: "NAND и NOR образуют одноэлементные функционально полные базисы — из них строятся NOT, AND, OR и весь процессор."
+          },
+          {
+            q: "Когда элемент XOR (исключающее ИЛИ) от 3 переменных (X1 ⊕ X2 ⊕ X3) выдаёт на выходе 1?",
+            opts: ["Когда все входы нули", "Когда на входах НЕЧЁТНОЕ количество единиц (1 или 3)", "Когда на входах чётное количество единиц", "Всегда выдаёт 1"],
+            ans: 1,
+            exp: "XOR — это сумма по модулю 2: он равен 1 тогда и только тогда, когда число единиц на входах нечётно."
+          }
+        ]
+      }
+    ];
+
+    const CHEATSHEET_ITEMS = [
+      {
+        id: "ch1",
+        cat: "codes",
+        title: "Напряжение TTL (5V) и единицы памяти",
+        formula: "Ноль: 0.0–0.8В | Запрет: 0.8–2.0В | Единица: 2.0–5.0В",
+        desc: "Бит → Тетрада (4) → Байт (8) → Word (16) → DWord (32) → QWord (64). MSB — левый (знак), LSB — правый (чётность).",
+        copyText: "TTL 5V: 0 = 0.0-0.8V, Запрещенная зона = 0.8-2.0V, 1 = 2.0-5.0V. 1 Байт = 8 бит, Word = 16, DWord = 32, QWord = 64."
+      },
+      {
+        id: "ch2",
+        cat: "codes",
+        title: "Как резать биты в OCT (по 3) и HEX (по 4)",
+        formula: "Целая часть: от запятой ← (нули СЛЕВА) | Дробь: → (нули СПРАВА)",
+        desc: "OCT сжимает двоичную запись в 3 раза (триады), HEX — в 4 раза (тетрады 0..9, A..F).",
+        copyText: "Перевод Bin -> Hex/Oct: целую часть режем от запятой влево (нули слева), дробную вправо (нули справа)."
+      },
+      {
+        id: "ch3",
+        cat: "codes",
+        title: "BCD для денег, Код Грея и ASCII",
+        formula: "Грей: G = B ⊕ (B >> 1) | ASCII регистр: 'a' = 'A' | 0x20",
+        desc: "В BCD 8421 коды 1010..1111 запрещены. В коде Грея соседи отличаются в 1 бите. Клавиатура: Break = Make | 0x80.",
+        copyText: "Код Грея: G = B ^ (B >> 1). ASCII регистр: 'a' = 'A' | 0x20 (5-й бит). Клавиатура: Break = Make | 0x80."
+      },
+      {
+        id: "ch4",
+        cat: "alu",
+        title: "Отрицательные числа: ПК, ЗК, ДК и МДК",
+        formula: "ДК = ЗК + 1  |  Диапазон 8 бит: [-128 ; +127]  |  OF = S1 ⊕ S0",
+        desc: "Для + числа ПК = ЗК = ДК. Для - числа: ДК = переворот бит + 1. В двойном знаке S1S0: 01 или 10 = переполнение!",
+        copyText: "ДК = ЗК + 1. Диапазон n бит: [-2^(n-1); 2^(n-1)-1]. Переполнение с двойным знаком: OF = S1 ^ S0."
+      },
+      {
+        id: "ch5",
+        cat: "alu",
+        title: "Сумматор (FA) и поправка +6 в BCD",
+        formula: "S = A ⊕ B ⊕ Cin | Cout = AB ∨ Cin(A⊕B) | BCD > 9 ⇒ +0110₂",
+        desc: "В ДК лишний перенос слева выбрасывается. В ЗК — прибавляется в младший бит. В BCD при сумме > 9 прибавляем +6.",
+        copyText: "Full Adder: S = A ^ B ^ Cin, Cout = (A & B) | (Cin & (A ^ B)). BCD сумма > 9: прибавь +0110 (+6)."
+      },
+      {
+        id: "ch6",
+        cat: "ieee",
+        title: "Упаковка дробных чисел IEEE 754 (FP32)",
+        formula: "(-1)^S × (1 + F) × 2^(E - 127) | 1 бит S + 8 бит E + 23 бита F",
+        desc: "Первая единица мантиссы 1,F не хранится (Hidden Bit). E=0 — ноль; E=255, F=0 — бесконечность ±∞; E=255, F≠0 — NaN.",
+        copyText: "IEEE 754 FP32: (-1)^S * (1 + F) * 2^(E - 127). 1 бит S, 8 бит E, 23 бита F."
+      },
+      {
+        id: "ch7",
+        cat: "bool",
+        title: "Законы де Моргана и Импликация",
+        formula: "¬(A ∧ B) = ¬A ∨ ¬B | ¬(A ∨ B) = ¬A ∧ ¬B | A → B = ¬A ∨ B",
+        desc: "Чтобы раскрыть отрицание над скобкой, переверни все переменные и замени И на ИЛИ (и наоборот).",
+        copyText: "Де Морган: !(A & B) = !A | !B; !(A | B) = !A & !B. Импликация: A -> B = !A | B."
+      },
+      {
+        id: "ch8",
+        cat: "bool",
+        title: "Универсальные базисы NAND и NOR",
+        formula: "NAND: ¬(A ∧ B) | NOR: ¬(A ∨ B) | Неассоциативны!",
+        desc: "Из одних только элементов NAND (Штрих Шеффера) или NOR (Стрелка Пирса) можно собрать весь процессор.",
+        copyText: "NAND = !(A & B), NOR = !(A | B) — функционально полные базисы (универсальный конструктор)."
+      },
+      {
+        id: "ch9",
+        cat: "codes",
+        title: "Схема Горнера и проверка по (q - 1)",
+        formula: "((a₂·q + a₁)·q + a₀)  |  Ошибка дроби: Δ ≤ q⁻ᵐ",
+        desc: "Перевод в 10-ю систему без возведения в степень. Сумма цифр по mod (q-1) помогает мгновенно найти ошибку расчёта.",
+        copyText: "Схема Горнера: ((a2*q + a1)*q + a0). Погрешность дроби: Delta <= q^(-m)."
+      }
+    ];
+
+    let currentLectureId = 1;
+    let bookmarks = JSON.parse(localStorage.getItem('logic_cinema_simple_bookmarks') || '[]');
+    let codeBitWidth = 8;
+    let gateInputs = { x1: 0, x2: 0, x3: 0 };
+    let activeNandTarget = 'NOT';
+    let quizAnswers = {};
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    function copyToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Скопировано в буфер обмена');
+      } catch (e) {
+        showToast('Не удалось скопировать');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ==================== РЕНДЕР КАРУСЕЛИ ПОСТЕРОВ (2:3) ====================
+    function renderPosters() {
+      const container = document.getElementById('posterCarousel');
+      container.innerHTML = LECTURES.map(lec => {
+        const isActive = lec.id === currentLectureId;
+        const isBookmarked = bookmarks.some(b => b.id === lec.id);
+        return `
+          <article
+            data-lecture-id="${lec.id}"
+            class="poster-card snap-start shrink-0 w-[215px] sm:w-[238px] aspect-[2/3] bg-cinema-card border ${isActive ? 'active-poster border-cinema-gold' : 'border-cinema-border'} relative overflow-hidden cursor-pointer flex flex-col justify-between select-none group"
+          >
+            <div class="absolute inset-0 opacity-90 group-hover:scale-105 transition-transform duration-500 pointer-events-none">
+              ${lec.posterSvg}
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#090a0d] via-[#090a0d]/70 to-transparent pointer-events-none"></div>
+
+            <div class="relative z-10 p-3.5 flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-md bg-cinema-gold text-black font-mono font-extrabold text-[11px] shadow">
+                ${lec.badge}
+              </span>
+              <button
+                type="button"
+                data-bookmark-lec="${lec.id}"
+                class="w-8 h-8 rounded-full bg-black/60 hover:bg-cinema-gold hover:text-black border border-white/15 flex items-center justify-center text-xs transition"
+                title="В закладки"
+              >
+                ${isBookmarked ? '★' : '☆'}
+              </button>
+            </div>
+
+            <div class="relative z-10 p-4 space-y-2.5">
+              <div class="text-[10px] font-mono text-gray-300 uppercase tracking-wider">${lec.difficulty.split('•')[0]}</div>
+              <h3 class="text-sm sm:text-[15px] font-extrabold text-white leading-snug line-clamp-3 group-hover:text-cinema-gold transition">
+                ${lec.shortTitle}
+              </h3>
+              <div class="pt-1">
+                <span class="inline-flex items-center justify-center w-full py-2 px-3 rounded-full bg-white text-black group-hover:bg-cinema-gold font-extrabold text-xs tracking-wide transition shadow-lg">
+                  Изучить тему
+                </span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.poster-card').forEach(card => {
+        const id = Number(card.dataset.lectureId);
+
+        card.addEventListener('click', (e) => {
+          const bmBtn = e.target.closest('[data-bookmark-lec]');
+          if (bmBtn) {
+            e.stopPropagation();
+            toggleLectureBookmark(id);
+            return;
+          }
+          selectLecture(id, true);
+        });
+
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `perspective(700px) rotateY(${x * 12}deg) rotateX(${-y * 12}deg) translateY(-4px)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      });
+    }
+
+    // ==================== ОБНОВЛЕНИЕ АКТИВНОЙ ЛЕКЦИИ ====================
+    function selectLecture(id, scrollToContent = false) {
+      currentLectureId = id;
+      quizAnswers = {};
+      const lec = LECTURES.find(l => l.id === id) || LECTURES[0];
+
+      document.getElementById('heroBadgeNum').textContent = lec.badge;
+      document.getElementById('heroDifficulty').textContent = lec.difficulty;
+      document.getElementById('heroTitle').textContent = lec.title;
+      document.getElementById('heroAbstract').textContent = lec.abstract;
+      document.getElementById('heroDiagramTag').textContent = lec.tag;
+      document.getElementById('heroSvgContainer').innerHTML = lec.heroSvg;
+
+      const isBm = bookmarks.some(b => b.id === lec.id);
+      document.getElementById('heroBookmarkIcon').textContent = isBm ? '★' : '☆';
+      document.getElementById('heroBookmarkText').textContent = isBm ? 'В закладках' : 'В закладки';
+
+      document.getElementById('heroFormulas').innerHTML = lec.formulas.map(f => `
+        <span class="px-3 py-1 rounded-lg bg-[#0e1014] border border-cinema-border font-mono text-xs text-cinema-gold">
+          ${f}
+        </span>
+      `).join('');
+
+      document.getElementById('lectureSectionHeading').textContent = `${lec.badge}: ${lec.title}`;
+      document.getElementById('lectureAnalogyText').textContent = lec.analogy;
+
+      document.getElementById('lectureThesesList').innerHTML = lec.theses.map(t => `
+        <li class="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#13151a] border border-white/5">
+          <span class="text-cinema-gold font-bold mt-0.5">▸</span>
+          <span>${t}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('lectureExamplesBox').innerHTML = lec.examples.map(ex => `
+        <div class="p-4 rounded-xl bg-[#13151a] border border-sky-500/25">
+          <div class="font-bold text-sky-300 text-xs sm:text-sm mb-2">${ex.title}</div>
+          <ol class="space-y-1.5 font-mono text-xs text-gray-200 list-decimal list-inside">
+            ${ex.steps.map(s => `<li class="leading-relaxed">${s}</li>`).join('')}
+          </ol>
+        </div>
+      `).join('');
+
+      document.getElementById('lectureInteractiveDiagram').innerHTML = lec.interactiveHtml;
+
+      document.getElementById('lectureItGrid').innerHTML = lec.itApps.map((item, idx) => {
+        const colors = ['text-cinema-gold border-cinema-gold/30', 'text-rose-400 border-rose-500/30', 'text-sky-400 border-sky-500/30', 'text-emerald-400 border-emerald-500/30'];
+        return `
+          <div class="p-3.5 rounded-xl bg-[#13151a] border ${colors[idx % 4]}">
+            <div class="font-extrabold text-xs uppercase tracking-wide ${colors[idx % 4].split(' ')[0]}">${item.role}</div>
+            <p class="text-xs text-gray-300 mt-1.5 leading-relaxed">${item.desc}</p>
+          </div>
+        `;
+      }).join('');
+
+      renderQuiz(lec);
+      renderPosters();
+
+      if (scrollToContent) {
+        document.getElementById('lecture-view').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // ==================== ШПАРГАЛКА ====================
+    function renderCheatsheet(filterCat = 'all') {
+      const grid = document.getElementById('cheatsheetGrid');
+      const filtered = filterCat === 'all'
+        ? CHEATSHEET_ITEMS
+        : CHEATSHEET_ITEMS.filter(item => item.cat === filterCat);
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="rounded-2xl bg-cinema-card border border-cinema-border p-5 flex flex-col justify-between hover:border-cinema-gold/50 transition">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <h3 class="text-sm font-extrabold text-white leading-snug">${item.title}</h3>
+              <button
+                type="button"
+                onclick="copyToClipboard('${item.copyText.replace(/'/g, "\\'")}')"
+                class="shrink-0 px-2.5 py-1 rounded-lg bg-[#0e1014] hover:bg-cinema-gold hover:text-black border border-cinema-border font-mono text-[11px] font-bold text-gray-300 transition"
+              >
+                Копия
+              </button>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#0e1014] border border-cinema-gold/30 font-mono text-xs text-cinema-gold font-bold my-2.5 break-words">
+              ${item.formula}
+            </div>
+            <p class="text-xs text-gray-300 leading-relaxed">${item.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== ЛАБОРАТОРИЯ 1: ПК / ЗК / ДК / МДК ====================
+    function updateMachineCodesLab() {
+      const rawVal = parseInt(document.getElementById('codeCalcInput').value, 10);
+      const val = isNaN(rawVal) ? 0 : rawVal;
+      const n = codeBitWidth;
+      const minVal = -(1 << (n - 1));
+      const maxVal = (1 << (n - 1)) - 1;
+
+      const alertBox = document.getElementById('codeOverflowAlert');
+      const isOverflow = val < minVal || val > maxVal;
+
+      if (isOverflow) {
+        alertBox.classList.remove('hidden');
+        alertBox.textContent = `⚠ ПЕРЕПОЛНЕНИЕ (${n} бит): число ${val} не помещается в границы [${minVal} .. +${maxVal}]! Двойной знак S1 и S0 стали разными — сработал флаг аварии OF = 1.`;
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      const mask = (1 << n) - 1;
+      const absVal = Math.abs(val);
+      const magBits = (absVal & ((1 << (n - 1)) - 1)).toString(2).padStart(n - 1, '0');
+      const signBit = val < 0 ? '1' : '0';
+
+      const pkBits = signBit + magBits;
+      const zkBits = val < 0
+        ? '1' + magBits.split('').map(b => b === '0' ? '1' : '0').join('')
+        : pkBits;
+      const dkNum = (val >>> 0) & mask;
+      const dkBits = dkNum.toString(2).padStart(n, '0');
+
+      const modMask = (1 << (n + 1)) - 1;
+      const mdkBits = ((val >>> 0) & modMask).toString(2).padStart(n + 1, '0');
+      const s1 = mdkBits[0];
+      const s0 = mdkBits[1];
+      const ofFlag = (s1 !== s0) ? 1 : 0;
+
+      // Пошаговое объяснение для студента
+      const guideBox = document.getElementById('codeStepByStepGuide');
+      if (val >= 0) {
+        guideBox.innerHTML = `
+          <div class="font-bold text-cinema-gold">Как получилось для положительного числа ${val}:</div>
+          <div>Число со знаком «+» (или 0), поэтому левый знаковый бит равен <code class="text-white">0</code>, а все три кода (ПК, ЗК и ДК) выглядят одинаково!</div>
+        `;
+      } else {
+        guideBox.innerHTML = `
+          <div class="font-bold text-cinema-gold">Как получилось для отрицательного числа ${val} (по шагам):</div>
+          <div>1. Берём модуль <code>${absVal}</code> в двоичной системе: <code class="text-white">0${magBits}</code>.</div>
+          <div>2. <strong>Прямой код (ПК):</strong> меняем первый бит на <code class="text-rose-400">1</code> (знак минус) → <code class="text-white">${pkBits}</code>.</div>
+          <div>3. <strong>Обратный код (ЗК):</strong> переворачиваем все биты после знака (0↔1) → <code class="text-sky-300">${zkBits}</code>.</div>
+          <div>4. <strong>Дополнительный код (ДК):</strong> прибавляем <code class="text-cinema-gold">+1</code> к обратному коду → <code class="text-cinema-gold font-bold">${dkBits}</code>.</div>
+        `;
+      }
+
+      document.getElementById('resBinMag').textContent = (absVal >>> 0).toString(2).padStart(n, '0').replace(/(.{4})/g, '$1 ').trim();
+      document.getElementById('resHexVal').textContent = '0x' + dkNum.toString(16).toUpperCase().padStart(n / 4, '0');
+      document.getElementById('resOctVal').textContent = '0o' + dkNum.toString(8);
+
+      const renderBitRow = (label, badge, bitStr, isMod = false) => {
+        const cells = bitStr.split('').map((bit, idx) => {
+          let cellStyle = 'bg-[#0e1014] border-cinema-border text-gray-200';
+          let bitRole = '';
+          if (isMod && idx < 2) {
+            cellStyle = ofFlag ? 'bg-red-500/25 border-red-500 text-red-300 font-black' : 'bg-amber-500/20 border-amber-500 text-amber-300 font-black';
+            bitRole = idx === 0 ? 'S1' : 'S0';
+          } else if (!isMod && idx === 0) {
+            cellStyle = 'bg-rose-500/20 border-rose-500/60 text-rose-300 font-black';
+            bitRole = 'ЗНАК';
+          }
+          return `
+            <div class="flex flex-col items-center">
+              <div class="w-7 h-8 sm:w-8 sm:h-9 rounded-lg border ${cellStyle} flex items-center justify-center font-mono text-xs sm:text-sm">
+                ${bit}
+              </div>
+              <span class="text-[9px] font-mono text-gray-500 mt-0.5">${bitRole || (bitStr.length - 1 - idx)}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="p-4 rounded-2xl bg-cinema-card border border-cinema-border">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <span class="text-xs sm:text-sm font-extrabold text-white">${label}</span>
+              <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-md bg-[#0e1014] text-cinema-gold border border-cinema-border">${badge}</span>
+            </div>
+            <div class="flex flex-wrap gap-1">${cells}</div>
+          </div>
+        `;
+      };
+
+      document.getElementById('machineCodesBitDisplay').innerHTML =
+        renderBitRow('Прямой код (ПК)', 'Знак + обычный модуль', pkBits) +
+        renderBitRow('Обратный код (ЗК)', val < 0 ? 'Перевёрнутые биты' : 'Как в ПК', zkBits) +
+        renderBitRow('Дополнительный код (ДК)', 'ЗК + 1 (использует процессор)', dkBits) +
+        renderBitRow('Модифицированный ДК (МДК)', `Двойной знак S1S0 = ${s1}${s0} ⇒ OF = ${ofFlag}`, mdkBits, true);
+    }
+
+    // ==================== ЛАБОРАТОРИЯ 2: IEEE 754 (FP32) ====================
+    function updateIeee754Lab() {
+      const raw = document.getElementById('ieeeFloatInput').value.trim();
+      let num;
+      if (raw === '-0' || raw === '-0.0') num = -0;
+      else if (raw.toLowerCase() === 'infinity' || raw === '+∞' || raw === '∞') num = Infinity;
+      else if (raw.toLowerCase() === '-infinity' || raw === '-∞') num = -Infinity;
+      else if (raw.toLowerCase() === 'nan') num = NaN;
+      else num = parseFloat(raw);
+
+      const buf = new ArrayBuffer(4);
+      const view = new DataView(buf);
+      view.setFloat32(0, num, false);
+      const uint32 = view.getUint32(0, false);
+      const bin32 = uint32.toString(2).padStart(32, '0');
+      const hex32 = '0x' + uint32.toString(16).toUpperCase().padStart(8, '0');
+
+      const sBit = bin32[0];
+      const eBits = bin32.slice(1, 9);
+      const fBits = bin32.slice(9);
+      const eVal = parseInt(eBits, 2);
+      const pVal = eVal - 127;
+
+      let stateLabel = `Обычная дробь: (-1)^${sBit} × 1.${fBits.slice(0, 8)}... × 2^(${pVal})`;
+      if (eVal === 0 && parseInt(fBits, 2) === 0) stateLabel = sBit === '1' ? 'Отрицательный ноль (-0.0)' : 'Положительный ноль (+0.0)';
+      else if (eVal === 0) stateLabel = 'Сверхмалое денормализованное число у самого нуля';
+      else if (eVal === 255 && parseInt(fBits, 2) === 0) stateLabel = sBit === '1' ? 'Минус бесконечность (-∞)' : 'Плюс бесконечность (+∞)';
+      else if (eVal === 255) stateLabel = 'NaN (Not a Number — результат вроде 0 / 0)';
+
+      const renderSegment = (title, bits, colorClass) => `
+        <div class="p-3.5 rounded-xl bg-cinema-card border border-cinema-border">
+          <div class="text-[11px] font-mono text-gray-400 mb-2">${title}</div>
+          <div class="flex flex-wrap gap-1">
+            ${bits.split('').map(b => `<span class="w-6 h-7 rounded ${colorClass} font-mono text-xs font-bold flex items-center justify-center">${b}</span>`).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('ieeeResultContainer').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-cinema-card border border-cinema-gold/40">
+            <div class="text-xs font-mono text-gray-400">Как число лежит в памяти (HEX)</div>
+            <div class="font-mono text-xl font-black text-cinema-gold mt-1">${hex32}</div>
+          </div>
+          <div class="p-4 rounded-xl bg-cinema-card border border-cinema-border">
+            <div class="text-xs font-mono text-gray-400">Сдвиг запятой (E = P + 127)</div>
+            <div class="font-mono text-sm font-bold text-emerald-400 mt-1">E = ${eVal}₁₀  (Степень P = ${eVal === 0 ? -126 : (eVal === 255 ? 'Spec' : pVal)})</div>
+          </div>
+          <div class="p-4 rounded-xl bg-cinema-card border border-cinema-border">
+            <div class="text-xs font-mono text-gray-400">Расшифровка IEEE 754</div>
+            <div class="font-mono text-xs font-bold text-sky-300 mt-1.5">${stateLabel}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-2">${renderSegment('Знак S (1 бит)', sBit, 'bg-red-500/25 border border-red-500 text-red-300')}</div>
+          <div class="lg:col-span-4">${renderSegment('Порядок E (8 бит)', eBits, 'bg-emerald-500/25 border border-emerald-500 text-emerald-300')}</div>
+          <div class="lg:col-span-6">${renderSegment('Хвост мантиссы F (23 бита)', fBits, 'bg-sky-500/25 border border-sky-500 text-sky-300')}</div>
+        </div>
+      `;
+    }
+
+    // ==================== ЛАБОРАТОРИЯ 3: ВЕНТИЛИ И КОНСТРУКТОР NAND ====================
+    function updateGatesLab() {
+      const { x1, x2, x3 } = gateInputs;
+
+      document.getElementById('gateSwitchesBox').innerHTML = ['x1', 'x2', 'x3'].map(key => {
+        const val = gateInputs[key];
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-[#0e1014] border border-cinema-border">
+            <div>
+              <span class="font-mono font-extrabold text-sm text-white uppercase">${key}</span>
+              <span class="text-xs font-mono ml-2 ${val ? 'text-cinema-gold' : 'text-gray-500'}">${val ? '4.8 В (Вкл = 1)' : '0.2 В (Выкл = 0)'}</span>
+            </div>
+            <button
+              type="button"
+              onclick="toggleGateInput('${key}')"
+              class="w-16 h-8 rounded-full p-1 transition flex items-center ${val ? 'bg-cinema-gold justify-end' : 'bg-gray-700 justify-start'}"
+            >
+              <span class="w-6 h-6 rounded-full bg-black text-white font-mono text-xs font-bold flex items-center justify-center shadow">
+                ${val}
+              </span>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const rowIdx = (x1 << 2) | (x2 << 1) | x3;
+      document.getElementById('activeVectorText').textContent = `(${x1}, ${x2}, ${x3})`;
+      document.getElementById('activeRowIndex').textContent = rowIdx;
+
+      const gates = [
+        { name: 'AND (X1 ∧ X2)', desc: '1 только если оба = 1', out: x1 & x2 },
+        { name: 'OR (X1 ∨ X2)', desc: '1 если хотя бы один = 1', out: x1 | x2 },
+        { name: 'NOT (¬X1)', desc: 'Переворачивает X1', out: x1 ^ 1 },
+        { name: 'NAND (X1 | X2)', desc: 'И-НЕ (Штрих Шеффера)', out: (x1 & x2) ^ 1 },
+        { name: 'NOR (X1 ↓ X2)', desc: 'ИЛИ-НЕ (Стрелка Пирса)', out: (x1 | x2) ^ 1 },
+        { name: 'XOR (X1 ⊕ X2)', desc: '1 если входы РАЗНЫЕ', out: x1 ^ x2 },
+        { name: 'XNOR (X1 ↔ X2)', desc: '1 если входы РАВНЫ', out: (x1 ^ x2) ^ 1 },
+        { name: 'IMP (X1 → X2)', desc: '0 только при 1 → 0', out: (x1 ^ 1) | x2 },
+        { name: 'XOR3 (X1⊕X2⊕X3)', desc: '1 если единиц НЕЧЁТНО', out: x1 ^ x2 ^ x3 }
+      ];
+
+      document.getElementById('gatesOutputGrid').innerHTML = gates.map(g => `
+        <div class="p-3.5 rounded-xl bg-[#0e1014] border ${g.out ? 'border-cinema-gold/60 shadow-[0_0_15px_rgba(245,197,24,0.12)]' : 'border-cinema-border'} flex items-center justify-between">
+          <div>
+            <div class="font-mono text-xs font-bold text-white">${g.name}</div>
+            <div class="text-[11px] text-gray-400 mt-0.5">${g.desc}</div>
+          </div>
+          <div class="w-9 h-9 rounded-full font-mono font-black text-sm flex items-center justify-center transition ${g.out ? 'bg-cinema-gold text-black shadow-[0_0_12px_#f5c518]' : 'bg-cinema-card text-gray-500 border border-cinema-border'}">
+            ${g.out}
+          </div>
+        </div>
+      `).join('');
+
+      // Рендер конструктора из деталей NAND
+      const stage = document.getElementById('nandBuilderStage');
+      if (activeNandTarget === 'NOT') {
+        const res = (x1 & x1) ^ 1;
+        stage.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-xs">
+            <div class="space-y-1">
+              <div class="text-cinema-gold font-bold">Рецепт: 1 деталь NAND (скручиваем оба входа вместе)</div>
+              <div class="text-gray-300">Подаём X1 = <span class="text-white font-bold">${x1}</span> на оба входа: ¬(${x1} ∧ ${x1}) = <span class="text-cinema-gold font-bold">${res}</span></div>
+            </div>
+            <div class="px-4 py-2.5 rounded-xl bg-cinema-card border border-cinema-gold/40 text-center">
+              <div class="text-[10px] text-gray-400">ВЫХОД ¬X1</div>
+              <div class="text-lg font-black ${res ? 'text-cinema-gold' : 'text-gray-400'}">${res}</div>
+            </div>
+          </div>
+        `;
+      } else if (activeNandTarget === 'AND') {
+        const g1 = (x1 & x2) ^ 1;
+        const res = (g1 & g1) ^ 1;
+        stage.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-xs">
+            <div class="space-y-1">
+              <div class="text-cinema-gold font-bold">Рецепт: 2 детали NAND (сначала И-НЕ, потом ещё раз переворачиваем)</div>
+              <div class="text-gray-300">Шаг 1: G1 = ¬(${x1} ∧ ${x2}) = <span class="text-sky-400 font-bold">${g1}</span> → Шаг 2: ¬(${g1} ∧ ${g1}) = <span class="text-cinema-gold font-bold">${res}</span></div>
+            </div>
+            <div class="px-4 py-2.5 rounded-xl bg-cinema-card border border-cinema-gold/40 text-center">
+              <div class="text-[10px] text-gray-400">ВЫХОД X1 ∧ X2</div>
+              <div class="text-lg font-black ${res ? 'text-cinema-gold' : 'text-gray-400'}">${res}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        const g1 = (x1 & x1) ^ 1;
+        const g2 = (x2 & x2) ^ 1;
+        const res = (g1 & g2) ^ 1;
+        stage.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-xs">
+            <div class="space-y-1">
+              <div class="text-cinema-gold font-bold">Рецепт: 3 детали NAND (по закону де Моргана: ¬(¬X1 ∧ ¬X2))</div>
+              <div class="text-gray-300">1) ¬X1 = <span class="text-sky-400 font-bold">${g1}</span>;  2) ¬X2 = <span class="text-sky-400 font-bold">${g2}</span> → 3) ¬(${g1} ∧ ${g2}) = <span class="text-cinema-gold font-bold">${res}</span></div>
+            </div>
+            <div class="px-4 py-2.5 rounded-xl bg-cinema-card border border-cinema-gold/40 text-center">
+              <div class="text-[10px] text-gray-400">ВЫХОД X1 ∨ X2</div>
+              <div class="text-lg font-black ${res ? 'text-cinema-gold' : 'text-gray-400'}">${res}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      const pairs = [[0,0],[0,1],[1,0],[1,1]];
+      document.getElementById('liveTruthTableBody').innerHTML = pairs.map(([a, b]) => {
+        const isCurrent = (a === x1 && b === x2);
+        return `
+          <tr class="${isCurrent ? 'bg-cinema-gold/20 text-white font-bold' : 'text-gray-300 border-b border-cinema-border/40'}">
+            <td class="py-2">${a}</td>
+            <td class="py-2">${b}</td>
+            <td class="py-2">${a & b}</td>
+            <td class="py-2">${a | b}</td>
+            <td class="py-2">${(a & b) ^ 1}</td>
+            <td class="py-2">${(a | b) ^ 1}</td>
+            <td class="py-2">${a ^ b}</td>
+            <td class="py-2">${(a ^ b) ^ 1}</td>
+            <td class="py-2">${(a ^ 1) | b}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.toggleGateInput = function(key) {
+      gateInputs[key] = gateInputs[key] ? 0 : 1;
+      updateGatesLab();
+    };
+
+    // ==================== МИНИ-ТЕСТЫ ====================
+    function renderQuiz(lec) {
+      document.getElementById('quizHeaderTitle').textContent = `Мини-тест: ${lec.badge} — ${lec.shortTitle}`;
+      const container = document.getElementById('quizQuestionsContainer');
+
+      let score = 0;
+      lec.quiz.forEach((q, idx) => {
+        if (quizAnswers[idx] === q.ans) score++;
+      });
+      document.getElementById('quizScoreText').textContent = `${score} / ${lec.quiz.length}`;
+
+      container.innerHTML = lec.quiz.map((item, qIdx) => {
+        const chosen = quizAnswers[qIdx];
+        const isAnswered = chosen !== undefined;
+
+        return `
+          <div class="p-5 rounded-2xl bg-[#13151a] border border-cinema-border space-y-3">
+            <div class="font-bold text-sm sm:text-base text-white">
+              <span class="text-cinema-gold font-mono mr-1.5">${qIdx + 1}.</span> ${item.q}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${item.opts.map((opt, oIdx) => {
+                let btnCls = 'bg-cinema-card hover:bg-cinema-cardHover border-cinema-border text-gray-200';
+                if (isAnswered) {
+                  if (oIdx === item.ans) btnCls = 'bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold';
+                  else if (oIdx === chosen) btnCls = 'bg-red-500/20 border-red-500 text-red-300';
+                  else btnCls = 'bg-cinema-card/50 border-cinema-border/50 text-gray-500';
+                }
+                return `
+                  <button
+                    type="button"
+                    onclick="answerQuiz(${qIdx}, ${oIdx})"
+                    class="text-left p-3 rounded-xl border text-xs sm:text-sm transition ${btnCls}"
+                  >
+                    <span class="font-mono font-bold mr-2">${['A','B','C','D'][oIdx]}.</span>${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${isAnswered ? `
+              <div class="p-3 rounded-xl bg-cinema-surface border border-cinema-gold/30 text-xs text-gray-300">
+                <span class="text-cinema-gold font-bold">Почему так:</span> ${item.exp}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.answerQuiz = function(qIdx, oIdx) {
+      quizAnswers[qIdx] = oIdx;
+      const lec = LECTURES.find(l => l.id === currentLectureId) || LECTURES[0];
+      renderQuiz(lec);
+    };
+
+    // ==================== ЗАКЛАДКИ ====================
+    function syncBookmarksUi() {
+      localStorage.setItem('logic_cinema_simple_bookmarks', JSON.stringify(bookmarks));
+      document.getElementById('bookmarkCountBadge').textContent = bookmarks.length;
+      const lec = LECTURES.find(l => l.id === currentLectureId);
+      if (lec) {
+        const isBm = bookmarks.some(b => b.id === lec.id);
+        document.getElementById('heroBookmarkIcon').textContent = isBm ? '★' : '☆';
+        document.getElementById('heroBookmarkText').textContent = isBm ? 'В закладках' : 'В закладки';
+      }
+    }
+
+    function toggleLectureBookmark(lecId) {
+      const idx = bookmarks.findIndex(b => b.id === lecId);
+      if (idx >= 0) {
+        bookmarks.splice(idx, 1);
+        showToast('Убрано из закладок');
+      } else {
+        const lec = LECTURES.find(l => l.id === lecId);
+        bookmarks.push({ id: lec.id, title: `${lec.badge}: ${lec.title}` });
+        showToast('Сохранено в закладки');
+      }
+      syncBookmarksUi();
+      renderPosters();
+    }
+
+    function openBookmarksModal() {
+      const modal = document.getElementById('bookmarksModal');
+      const list = document.getElementById('bookmarksListContainer');
+      if (bookmarks.length === 0) {
+        list.innerHTML = `<div class="text-center py-8 text-sm text-gray-400">Закладок пока нет. Нажми звёздочку «☆» на любом постере лекции.</div>`;
+      } else {
+        list.innerHTML = bookmarks.map(b => `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-cinema-card border border-cinema-border">
+            <button type="button" onclick="selectLecture(${b.id}, true); closeBookmarksModal();" class="text-left text-sm font-bold text-white hover:text-cinema-gold transition">
+              ${b.title}
+            </button>
+            <button type="button" onclick="toggleLectureBookmark(${b.id}); openBookmarksModal();" class="text-xs text-rose-400 hover:text-rose-300 font-mono">
+              Удалить
+            </button>
+          </div>
+        `).join('');
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeBookmarksModal() {
+      document.getElementById('bookmarksModal').classList.add('hidden');
+    }
+
+    // ==================== ЖИВОЙ ПОИСК ====================
+    function handleGlobalSearch(query) {
+      const panel = document.getElementById('searchResultsPanel');
+      const list = document.getElementById('searchResultsList');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const q = query.trim().toLowerCase();
+
+      if (!q) {
+        panel.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        return;
+      }
+      clearBtn.classList.remove('hidden');
+
+      const results = [];
+      LECTURES.forEach(lec => {
+        const hay = `${lec.badge} ${lec.title} ${lec.abstract} ${lec.analogy} ${lec.formulas.join(' ')} ${lec.theses.join(' ')}`.toLowerCase();
+        if (hay.includes(q)) {
+          results.push({
+            kind: 'Тема',
+            title: `${lec.badge}: ${lec.title}`,
+            sub: lec.analogy.slice(0, 110) + '...',
+            action: () => { selectLecture(lec.id, true); panel.classList.add('hidden'); }
+          });
+        }
+      });
+
+      CHEATSHEET_ITEMS.forEach(ch => {
+        const hay = `${ch.title} ${ch.formula} ${ch.desc}`.toLowerCase();
+        if (hay.includes(q)) {
+          results.push({
+            kind: 'Шпаргалка',
+            title: ch.title,
+            sub: ch.formula,
+            action: () => {
+              document.getElementById('cheatsheet').scrollIntoView({ behavior: 'smooth' });
+              panel.classList.add('hidden');
+            }
+          });
+        }
+      });
+
+      if (results.length === 0) {
+        list.innerHTML = `<div class="text-xs text-gray-400 py-3 text-center">По запросу «${query}» ничего не нашлось</div>`;
+      } else {
+        list.innerHTML = results.map((r, i) => `
+          <div data-sr-idx="${i}" class="p-3 rounded-xl bg-cinema-card hover:bg-cinema-cardHover border border-cinema-border cursor-pointer transition">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-cinema-gold/15 text-cinema-gold font-mono text-[10px] font-bold">${r.kind}</span>
+              <span class="text-xs sm:text-sm font-bold text-white">${r.title}</span>
+            </div>
+            <div class="text-xs text-gray-400 mt-1 truncate">${r.sub}</div>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('[data-sr-idx]').forEach(el => {
+          el.addEventListener('click', () => results[Number(el.dataset.srIdx)].action());
+        });
+      }
+      panel.classList.remove('hidden');
+    }
+
+    // ==================== ЗАПУСК ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      syncBookmarksUi();
+      selectLecture(1, false);
+      renderCheatsheet('all');
+      updateMachineCodesLab();
+      updateIeee754Lab();
+      updateGatesLab();
+
+      const carousel = document.getElementById('posterCarousel');
+      document.getElementById('scrollLeftBtn').addEventListener('click', () => carousel.scrollBy({ left: -500, behavior: 'smooth' }));
+      document.getElementById('scrollRightBtn').addEventListener('click', () => carousel.scrollBy({ left: 500, behavior: 'smooth' }));
+
+      document.getElementById('prevLectureBtn').addEventListener('click', () => {
+        const prev = currentLectureId > 1 ? currentLectureId - 1 : LECTURES.length;
+        selectLecture(prev, true);
+      });
+      document.getElementById('nextLectureBtn').addEventListener('click', () => {
+        const next = currentLectureId < LECTURES.length ? currentLectureId + 1 : 1;
+        selectLecture(next, true);
+      });
+
+      document.getElementById('heroBookmarkBtn').addEventListener('click', () => toggleLectureBookmark(currentLectureId));
+      document.getElementById('openBookmarksBtn').addEventListener('click', openBookmarksModal);
+      document.getElementById('closeBookmarksModalBtn').addEventListener('click', closeBookmarksModal);
+      document.getElementById('bookmarksModal').addEventListener('click', (e) => {
+        if (e.target.id === 'bookmarksModal') closeBookmarksModal();
+      });
+
+      const searchInput = document.getElementById('globalSearchInput');
+      searchInput.addEventListener('input', (e) => handleGlobalSearch(e.target.value));
+      document.getElementById('clearSearchBtn').addEventListener('click', () => {
+        searchInput.value = '';
+        handleGlobalSearch('');
+      });
+      document.getElementById('closeSearchPanelBtn').addEventListener('click', () => {
+        document.getElementById('searchResultsPanel').classList.add('hidden');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.getElementById('searchResultsPanel').classList.add('hidden');
+          closeBookmarksModal();
+        }
+      });
+
+      document.querySelectorAll('.cheat-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.cheat-tab').forEach(b => {
+            b.className = 'cheat-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-cinema-card text-gray-300 hover:text-white border border-cinema-border transition';
+          });
+          btn.className = 'cheat-tab active px-3.5 py-1.5 rounded-full text-xs font-bold bg-cinema-gold text-black transition';
+          renderCheatsheet(btn.dataset.cat);
+        });
+      });
+
+      document.querySelectorAll('.lab-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.lab-tab-btn').forEach(b => {
+            b.className = 'lab-tab-btn px-4 py-2 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition';
+          });
+          btn.className = 'lab-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-cinema-gold text-black transition';
+
+          const target = btn.dataset.labTab;
+          document.getElementById('labPanelCodes').classList.toggle('hidden', target !== 'codes');
+          document.getElementById('labPanelIeee').classList.toggle('hidden', target !== 'ieee');
+          document.getElementById('labPanelGates').classList.toggle('hidden', target !== 'gates');
+        });
+      });
+
+      document.getElementById('codeCalcInput').addEventListener('input', updateMachineCodesLab);
+      document.getElementById('grid8Btn').addEventListener('click', () => {
+        codeBitWidth = 8;
+        document.getElementById('grid8Btn').className = 'py-2.5 rounded-xl font-mono text-xs font-extrabold bg-cinema-gold text-black transition';
+        document.getElementById('grid16Btn').className = 'py-2.5 rounded-xl font-mono text-xs font-bold bg-[#0e1014] text-gray-300 border border-cinema-border hover:text-white transition';
+        updateMachineCodesLab();
+      });
+      document.getElementById('grid16Btn').addEventListener('click', () => {
+        codeBitWidth = 16;
+        document.getElementById('grid16Btn').className = 'py-2.5 rounded-xl font-mono text-xs font-extrabold bg-cinema-gold text-black transition';
+        document.getElementById('grid8Btn').className = 'py-2.5 rounded-xl font-mono text-xs font-bold bg-[#0e1014] text-gray-300 border border-cinema-border hover:text-white transition';
+        updateMachineCodesLab();
+      });
+      document.querySelectorAll('.preset-num').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('codeCalcInput').value = btn.dataset.val;
+          updateMachineCodesLab();
+        });
+      });
+
+      document.getElementById('ieeeFloatInput').addEventListener('input', updateIeee754Lab);
+      document.querySelectorAll('.preset-ieee').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('ieeeFloatInput').value = btn.dataset.val;
+          updateIeee754Lab();
+        });
+      });
+
+      document.querySelectorAll('.nand-build-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nand-build-btn').forEach(b => {
+            b.className = 'nand-build-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0e1014] text-gray-300 border border-cinema-border transition';
+          });
+          btn.className = 'nand-build-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-cinema-gold text-black transition';
+          activeNandTarget = btn.dataset.nandTarget;
+          updateGatesLab();
+        });
+      });
+
+      document.getElementById('resetQuizBtn').addEventListener('click', () => {
+        quizAnswers = {};
+        const lec = LECTURES.find(l => l.id === currentLectureId) || LECTURES[0];
+        renderQuiz(lec);
+        showToast('Тест сброшен');
+      });
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    });
+  </script>
+</body>
+</html>
